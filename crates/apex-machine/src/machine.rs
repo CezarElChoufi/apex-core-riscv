@@ -112,8 +112,8 @@ impl Machine {
     }
 
     /// Run until something stops the guest or a limit is reached. `observe`
-    /// sees every step.
-    pub fn run(&mut self, limits: Limits, mut observe: impl FnMut(&Step)) -> Stop {
+    /// sees every step, and the board as it was right after it.
+    pub fn run(&mut self, limits: Limits, mut observe: impl FnMut(&Step, &Board)) -> Stop {
         for executed in 0..limits.steps {
             if let Some(stop) = self.stopped {
                 return stop;
@@ -126,7 +126,8 @@ impl Machine {
             if executed > 0 && limits.breakpoints.contains(&self.cpu.pc()) {
                 return Stop::Breakpoint(self.cpu.pc());
             }
-            observe(&self.step_until(limits.time));
+            let step = self.step_until(limits.time);
+            observe(&step, &self.board);
         }
         self.stopped.unwrap_or(Stop::Budget)
     }

@@ -12,6 +12,7 @@
 #include "console.h"
 
 #include <stdarg.h>
+#include <stddef.h>
 
 #define DEFAULT_SLICE (TICKS_PER_SECOND / 100) /* 10 ms */
 #define TICKS_PER_MS  (TICKS_PER_SECOND / 1000)
@@ -37,6 +38,11 @@ struct task {
     uint64_t run_time;
     uint32_t switches;
 };
+
+/* APEX Studio shows who has the processor by watching the variable `current`.
+ * These positions are part of that interface; see docs/os-design.md. */
+_Static_assert(offsetof(struct task, id) == 128, "debug interface");
+_Static_assert(offsetof(struct task, name) == 136, "debug interface");
 
 enum system_call {
     SYS_SPAWN,

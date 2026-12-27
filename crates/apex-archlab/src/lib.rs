@@ -10,9 +10,11 @@
 mod branch;
 mod cache;
 mod lab;
+mod options;
 mod pipeline;
 
 pub use branch::{Predictor, PredictorKind};
 pub use cache::{Access, Cache, CacheConfig, CacheStats, Replacement, WritePolicy};
 pub use lab::{Config, Lab, Report};
+pub use options::parse_number;
 pub use pipeline::{Cause, Op, Pipeline, Redirect, Timing};

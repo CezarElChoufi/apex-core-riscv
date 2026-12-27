@@ -128,7 +128,7 @@ fn go(machine: &mut Machine, budget: u64, breakpoints: &[u32]) -> Result<(), Str
     }
     let mut executed = 0u64;
     let limits = Limits { breakpoints, ..Limits::steps(budget) };
-    let stop = machine.run(limits, |_| executed += 1);
+    let stop = machine.run(limits, |_, _| executed += 1);
     show::console(machine);
     println!("{executed} instructions executed: {stop}");
     if machine.stopped().is_none() {

@@ -65,6 +65,16 @@ A task puts the number in `a7` and arguments in `a0` to `a2`, then executes
 | 10 | unlock | address of a `mutex` | |
 | 11 | slice | microseconds, or 0 to ask | the value in use |
 
+## Debug interface
+
+A tool outside the machine can follow the scheduler without any help from the
+kernel. The symbol `current` is a pointer to the running task. It is stored at
+every task switch. In the structure it points to, the word at offset 128 is the
+task's id and the word at offset 136 the address of its name, a C string.
+
+APEX Studio uses this to draw its scheduler view. The kernel does not know that it
+is being watched.
+
 ## Errors
 
 A task that causes an exception, unlocks a lock it does not hold, or locks one

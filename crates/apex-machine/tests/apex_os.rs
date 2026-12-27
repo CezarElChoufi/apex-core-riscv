@@ -10,7 +10,7 @@ fn session(typed: &str) -> (Stop, u64, String) {
     let mut machine = Machine::new(Image::from_elf(APEX_OS).unwrap(), 16 << 20).unwrap();
     machine.board.uart.push_input(typed.as_bytes());
     let mut steps = 0;
-    let stop = machine.run(Limits::steps(100_000_000), |_| steps += 1);
+    let stop = machine.run(Limits::steps(100_000_000), |_, _| steps += 1);
     let output = String::from_utf8(machine.board.uart.take_output()).unwrap();
     (stop, steps, output.replace("\r\n", "\n"))
 }

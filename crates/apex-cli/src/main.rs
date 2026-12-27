@@ -6,13 +6,10 @@ mod lab;
 mod show;
 
 use apex_cpu::decode;
-use apex_machine::{Image, Limits, Machine, Stop, RAM_BASE};
+use apex_machine::{builtin, Image, Limits, Machine, Stop, RAM_BASE};
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
-
-/// Built from guest/kernel by scripts/kernel.py.
-const APEX_OS: &[u8] = include_bytes!("../../../guest/prebuilt/apex-os.elf");
 
 const USAGE: &str = "\
 apex - the APEX Core RISC-V computer
@@ -48,9 +45,10 @@ options for lab (the values shown are the defaults):
   --accesses <file>          write every load and store: r or w, address, bytes
   --max <n>, --input <file>  as for run
 
-A program is an ELF file, or the word os for the built-in APEX OS. A file ending
-in .bin is loaded as raw instructions at the start of RAM. What the guest prints
-goes to standard output; messages from apex itself go to standard error.
+A program is an ELF file or the name of a built-in one: os, hello, sum, sort,
+matrix, primes, fibonacci, divide, rows, columns or collide. A file ending in .bin
+is loaded as raw instructions at the start of RAM. What the guest prints goes to
+standard output; messages from apex itself go to standard error.
 ";
 
 struct Options {
@@ -120,9 +118,9 @@ fn parse_options(args: &[&str]) -> Result<Options, String> {
 }
 
 fn load(path: &str, ram_mib: usize) -> Result<Machine, String> {
-    let file = match path {
-        "os" => APEX_OS.to_vec(),
-        _ => std::fs::read(path).map_err(|e| format!("{path}: {e}"))?,
+    let file = match builtin(path) {
+        Some(program) => program.elf.to_vec(),
+        None => std::fs::read(path).map_err(|e| format!("{path}: {e}"))?,
     };
     let image =
         if path.ends_with(".bin") { Ok(Image::from_raw(file)) } else { Image::from_elf(&file) };
@@ -162,7 +160,7 @@ fn run(program: &str, options: &Options) -> Result<ExitCode, String> {
         loop {
             // In slices, so that output appears while the guest is running.
             let slice = Limits::steps((options.max - executed).min(1_000_000));
-            let stop = machine.run(slice, |step| {
+            let stop = machine.run(slice, |step, _| {
                 if executed < options.trace {
                     eprintln!("{}", show::step(step, &image));
                 }

@@ -2,7 +2,7 @@
 
 use crate::{load, show};
 use apex_archlab::{
-    CacheConfig, CacheStats, Cause, Config, Lab, PredictorKind, Replacement, Report, Timing,
+    parse_number as number, CacheConfig, Cause, Config, Lab, PredictorKind, Report, Timing,
     WritePolicy,
 };
 use apex_cpu::Step;
@@ -49,7 +49,7 @@ pub fn run(program: &str, args: &[&str]) -> Result<ExitCode, String> {
     let mut executed = 0;
     let stop = loop {
         let slice = Limits::steps((options.max - executed).min(1_000_000));
-        let stop = machine.run(slice, |step| {
+        let stop = machine.run(slice, |step, _| {
             executed += 1;
             measuring |= start == Some(step.pc);
             if measuring {
@@ -80,7 +80,7 @@ pub fn run(program: &str, args: &[&str]) -> Result<ExitCode, String> {
 
     let report = lab.report();
     if options.json {
-        println!("{}", json(&report, stop));
+        println!("{}", report.to_json(stop == Stop::Exited(0)));
     } else {
         println!("[{stop}]\n");
         if !timeline.is_empty() {
@@ -113,13 +113,10 @@ fn parse(args: &[&str]) -> Result<Options, String> {
     while let Some(&arg) = args.next() {
         let mut value = || args.next().copied().ok_or(format!("{arg} needs a value"));
         match arg {
-            "--icache" => o.design.icache = cache(value()?)?,
-            "--dcache" => o.design.dcache = cache(value()?)?,
-            "--miss" => o.design.miss_penalty = number(value()?)?,
-            "--predictor" => o.design.predictor = predictor(value()?)?,
-            "--multiply" => o.design.multiply = number(value()?)?,
-            "--divide" => o.design.divide = number(value()?)?,
-            "--no-forwarding" => o.design.forwarding = false,
+            "--no-forwarding" => o.design.set("forwarding", "no")?,
+            "--icache" | "--dcache" | "--miss" | "--predictor" | "--multiply" | "--divide" => {
+                o.design.set(&arg[2..], value()?)?;
+            }
             "--from" => o.from = Some(value()?.to_string()),
             "--timeline" => o.timeline = (number(value()?)? as usize).min(MAX_TIMELINE),
             "--json" => o.json = true,
@@ -130,58 +127,6 @@ fn parse(args: &[&str]) -> Result<Options, String> {
         }
     }
     Ok(o)
-}
-
-/// A number, optionally with k for 1024.
-fn number(text: &str) -> Result<u32, String> {
-    let (digits, factor) = match text.strip_suffix(['k', 'K']) {
-        Some(digits) => (digits, 1024),
-        None => (text, 1),
-    };
-    let n = digits.parse::<u32>().ok().and_then(|n| n.checked_mul(factor));
-    n.ok_or(format!("not a suitable number: {text}"))
-}
-
-fn cache(text: &str) -> Result<Option<CacheConfig>, String> {
-    if text == "none" {
-        return Ok(None);
-    }
-    let parts: Vec<&str> = text.split(':').collect();
-    let [size, line, ways, policies @ ..] = parts.as_slice() else {
-        return Err(format!("a cache is written size:line:ways, not {text}"));
-    };
-    let mut config = CacheConfig {
-        size: number(size)?,
-        line: number(line)?,
-        ways: number(ways)?,
-        replacement: Replacement::Lru,
-        write: WritePolicy::Back,
-    };
-    for policy in policies {
-        match *policy {
-            "lru" => config.replacement = Replacement::Lru,
-            "fifo" => config.replacement = Replacement::Fifo,
-            "back" => config.write = WritePolicy::Back,
-            "through" => config.write = WritePolicy::Through,
-            _ => return Err(format!("unknown cache policy {policy}")),
-        }
-    }
-    Ok(Some(config))
-}
-
-fn predictor(text: &str) -> Result<PredictorKind, String> {
-    let (name, entries) = match text.split_once(':') {
-        Some((name, n)) => (name, number(n)?),
-        None => (text, 256),
-    };
-    Ok(match name {
-        "not-taken" => PredictorKind::NotTaken,
-        "taken" => PredictorKind::Taken,
-        "backward" => PredictorKind::Backward,
-        "one-bit" => PredictorKind::OneBit { entries },
-        "two-bit" => PredictorKind::TwoBit { entries },
-        _ => return Err(format!("unknown predictor {name}")),
-    })
 }
 
 // ---- Results ---------------------------------------------------------------
@@ -275,47 +220,6 @@ fn describe(design: &Config, r: &Report) -> String {
         row("interrupts", r.interrupts, String::new());
     }
     out
-}
-
-fn json(r: &Report, stop: Stop) -> String {
-    let cache = |stats: Option<CacheStats>| {
-        stats.map_or("null".into(), |s| {
-            format!(
-                "{{\"reads\":{},\"read_misses\":{},\"writes\":{},\"write_misses\":{},\
-                 \"evictions\":{},\"writebacks\":{},\"traffic\":{}}}",
-                s.reads,
-                s.read_misses,
-                s.writes,
-                s.write_misses,
-                s.evictions,
-                s.writebacks,
-                s.traffic
-            )
-        })
-    };
-    let lost = |cause: Cause| r.lost[cause as usize];
-    format!(
-        "{{\"finished\":{},\"instructions\":{},\"cycles\":{},\"lost\":{{\"data\":{},\"control\":{},\
-         \"fetch\":{},\"memory\":{},\"execute\":{}}},\"branches\":{},\"taken\":{},\
-         \"mispredicted\":{},\"device_accesses\":{},\"exceptions\":{},\"interrupts\":{},\
-         \"icache\":{},\"dcache\":{}}}",
-        stop == Stop::Exited(0),
-        r.instructions,
-        r.cycles,
-        lost(Cause::Data),
-        lost(Cause::Control),
-        lost(Cause::Fetch),
-        lost(Cause::Memory),
-        lost(Cause::Execute),
-        r.branches,
-        r.taken,
-        r.mispredicted,
-        r.device_accesses,
-        r.exceptions,
-        r.interrupts,
-        cache(r.icache),
-        cache(r.dcache),
-    )
 }
 
 /// The classic pipeline diagram: one row per instruction, one column per

@@ -126,7 +126,7 @@ fn a_sleeping_guest_skips_to_its_timer() {
     let mut m = sleeper();
     let mut steps = 0;
     let mut woken_at = None;
-    m.run(Limits::steps(100), |step| {
+    m.run(Limits::steps(100), |step, _| {
         steps += 1;
         if step.interrupt == Some(Interrupt::Timer) {
             woken_at = Some((steps, step.pc));
@@ -141,10 +141,10 @@ fn a_sleeping_guest_skips_to_its_timer() {
 fn a_time_limit_holds_even_while_sleeping() {
     let mut m = sleeper();
     let until = |time| Limits { time, ..Limits::steps(10_000) };
-    assert_eq!(m.run(until(400), |s| assert_eq!(s.interrupt, None)), Stop::TimeLimit);
+    assert_eq!(m.run(until(400), |s, _| assert_eq!(s.interrupt, None)), Stop::TimeLimit);
     assert_eq!(m.board.timer.now(), 400);
     let mut interrupts = 0;
-    m.run(until(1010), |s| interrupts += u32::from(s.interrupt.is_some()));
+    m.run(until(1010), |s, _| interrupts += u32::from(s.interrupt.is_some()));
     assert_eq!(interrupts, 1);
 }
 
@@ -153,10 +153,10 @@ fn a_time_limit_holds_even_while_sleeping() {
 #[test]
 fn sleeping_without_a_timer_interrupt_does_not_move_the_clock() {
     let mut m = sleeper();
-    m.run(Limits::steps(7), |_| {}); // stop before the interrupt is enabled
+    m.run(Limits::steps(7), |_, _| {}); // stop before the interrupt is enabled
     let off = 0x0000_0393u32.to_le_bytes(); // li x7, 0
     m.board.ram_mut(apex_machine::RAM_BASE + 28, 4).unwrap().copy_from_slice(&off);
-    m.run(Limits::steps(100), |s| assert_eq!(s.interrupt, None));
+    m.run(Limits::steps(100), |s, _| assert_eq!(s.interrupt, None));
     assert_eq!(m.board.timer.now(), 10, "107 steps are 10 ticks");
 }
 
@@ -165,7 +165,7 @@ fn sleeping_without_a_timer_interrupt_does_not_move_the_clock() {
 fn runs_are_reproducible() {
     let record = || {
         let mut steps = Vec::new();
-        sleeper().run(Limits::steps(500), |s| steps.push(*s));
+        sleeper().run(Limits::steps(500), |s, _| steps.push(*s));
         steps
     };
     assert_eq!(record(), record());

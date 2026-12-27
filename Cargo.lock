@@ -29,3 +29,12 @@ version = "0.1.0"
 dependencies = [
  "apex-cpu",
 ]
+
+[[package]]
+name = "apex-web"
+version = "0.1.0"
+dependencies = [
+ "apex-archlab",
+ "apex-cpu",
+ "apex-machine",
+]

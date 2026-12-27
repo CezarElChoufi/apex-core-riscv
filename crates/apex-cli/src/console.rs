@@ -87,7 +87,7 @@ pub fn run(mut machine: Machine) -> Result<ExitCode, String> {
         // Let the guest's clock catch up with the real one, then wait.
         let now = start.elapsed().as_nanos() * u128::from(TICKS_PER_SECOND) / 1_000_000_000;
         let limits = Limits { time: now as u64, ..Limits::steps(STEPS_PER_FRAME) };
-        let stop = machine.run(limits, |_| {});
+        let stop = machine.run(limits, |_, _| {});
         show::terminal(&echo.filter(machine.board.uart.take_output()));
         match stop {
             Stop::Budget => {}

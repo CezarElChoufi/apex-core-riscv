@@ -14,7 +14,7 @@ fn measure(config: Config, words: &[u32]) -> Report {
     let bytes = words.iter().flat_map(|w| w.to_le_bytes()).collect();
     let mut machine = Machine::new(Image::from_raw(bytes), 64 << 10).unwrap();
     let mut lab = Lab::new(config).unwrap();
-    machine.run(Limits::steps(words.len() as u64 * 100), |step| {
+    machine.run(Limits::steps(words.len() as u64 * 100), |step, _| {
         lab.observe(step);
     });
     lab.report()
@@ -189,10 +189,10 @@ fn measuring_changes_nothing() {
         m.board.uart.push_input(b"primes 2000\ncrash\nregisters\nshutdown\n");
         let limit = Limits::steps(20_000_000);
         let stop = match lab {
-            Some(lab) => m.run(limit, |step| {
+            Some(lab) => m.run(limit, |step, _| {
                 lab.observe(step);
             }),
-            None => m.run(limit, |_| {}),
+            None => m.run(limit, |_, _| {}),
         };
         assert_eq!(stop, Stop::Exited(0));
         (m.board.uart.take_output(), *m.cpu.regs(), m.board.timer.now())

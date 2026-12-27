@@ -1,0 +1,16 @@
+{
+  "name": "apex-studio",
+  "private": true,
+  "description": "The browser interface of APEX Core",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@fontsource-variable/red-hat-display": "6.0.0",
+    "@fontsource-variable/red-hat-mono": "6.0.0",
+    "@fontsource-variable/red-hat-text": "6.0.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

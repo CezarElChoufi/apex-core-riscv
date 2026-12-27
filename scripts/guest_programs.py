@@ -3,11 +3,13 @@
 Every program checks its own answer and reports it as an exit code. If there
 is a file NAME.out, the program must also print exactly that; NAME.in is what
 it reads from the console. Both emulators must agree. Built programs are left
-in build/guest.
+in build/guest. With --update, those in guest/prebuilt are replaced as well;
+these are built into the apex command and APEX Studio.
 
 Needs: cargo, clang, ld.lld. Uses qemu-system-riscv32 if it is installed.
 """
 
+import argparse
 import re
 import shutil
 import subprocess
@@ -15,6 +17,8 @@ import sys
 
 from common import BUILD, ROOT, build_apex, build_guest
 
+PREBUILT = ["hello", "sum", "sort", "matrix", "primes", "fibonacci", "divide", "rows", "columns",
+            "collide"]
 EXPECTED = {"crash": 105}  # all others should return 0
 
 
@@ -44,12 +48,21 @@ def run_qemu(qemu, elf, given):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--update", action="store_true")
+    update = parser.parse_args().update
+
     apex = build_apex()
     qemu = shutil.which("qemu-system-riscv32")
     failed = False
     print(f"{'program':<12}{'instructions':>14}{'M instr/s':>11}{'APEX':>9}{'QEMU':>9}")
     for source in sorted((ROOT / "guest" / "programs").glob("*.[cS]")):
         elf = build(source)
+        copy = ROOT / "guest" / "prebuilt" / elf.name
+        if update and source.stem in PREBUILT:
+            shutil.copyfile(elf, copy)
+        elif source.stem in PREBUILT and copy.read_bytes() != elf.read_bytes():
+            print(f"note: {copy.relative_to(ROOT)} differs from this build; see --update")
         given = source.with_suffix(".in")
         given = given if given.exists() else None
         wanted = source.with_suffix(".out")

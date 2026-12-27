@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>APEX Studio</title>
+<meta name="claude:search" content="A working RISC-V computer in a web page. Type commands to a small operating system in a blue terminal and watch its scheduler, step through programs one instruction at a time with registers and memory, or measure programs on a chosen pipeline and cache design with bar charts and a pipeline diagram. Also called an emulator, CPU simulator or computer architecture lab.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/*STYLE*/</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="#system">APEX Studio</a>
+  <nav aria-label="Views">
+    <a id="to-system" href="#system">Operating system</a>
+    <a id="to-processor" href="#processor">Processor</a>
+    <a id="to-lab" href="#lab">Lab</a>
+  </nav>
+</header>
+
+<p id="loading" class="deep notice">Starting the computer…</p>
+<p id="failure" class="deep notice" role="alert" hidden></p>
+
+<main id="view-system" hidden>
+  <section class="deep console" aria-label="Terminal">
+    <div id="screen">
+      <pre><span id="text-before"></span><span class="cursor"></span><span id="text-after"></span></pre>
+      <textarea id="keys" aria-label="Type to APEX OS" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" rows="1"></textarea>
+    </div>
+    <div class="under">
+      <p>This is a real machine: a RISC-V processor written in Rust, running a kernel written in C. Click and type.</p>
+      <button id="interrupt" type="button">Ctrl-C</button>
+    </div>
+    <div id="powered-off" hidden>
+      <p id="off-reason"></p>
+      <button id="restart" type="button" class="main">Switch it on again</button>
+    </div>
+  </section>
+
+  <aside>
+    <section>
+      <h2>Try a command</h2>
+      <ul id="suggestions"></ul>
+    </section>
+    <section>
+      <h2>Who has the processor</h2>
+      <div id="schedule"></div>
+      <p class="note">The last half second of the machine's own time. Each bar is one turn.</p>
+    </section>
+    <dl class="facts">
+      <div><dt>Machine time</dt><dd id="clock">0.0 s</dd></div>
+      <div><dt>Instructions</dt><dd id="executed">0</dd></div>
+      <div><dt>Interrupts</dt><dd id="interrupts">0</dd></div>
+      <div><dt>Speed</dt><dd id="speed">starting</dd></div>
+    </dl>
+  </aside>
+</main>
+
+<main id="view-processor" hidden>
+  <section class="deep">
+    <form class="controls" id="controls">
+      <label class="wide">Program <select id="program"></select></label>
+      <button id="step" type="button" class="main">Step</button>
+      <button id="run" type="button">Run</button>
+      <button id="reset" type="button">Reset</button>
+      <label>Speed
+        <select id="rate">
+          <option value="2">2 per second</option>
+          <option value="10">10 per second</option>
+          <option value="100">100 per second</option>
+          <option value="0">Full speed</option>
+        </select>
+      </label>
+    </form>
+    <p id="where"></p>
+    <h1 id="instruction"></h1>
+    <p id="meaning"></p>
+    <div id="bits" aria-label="The 32 bits of this instruction"></div>
+  </section>
+  <div class="columns">
+    <section>
+      <h2>Program</h2>
+      <div id="listing"></div>
+      <p class="note">Click a line to stop there.</p>
+    </section>
+    <section>
+      <h2>Registers</h2>
+      <div id="registers"></div>
+      <p class="note" id="steps"></p>
+    </section>
+    <section>
+      <h2>Memory</h2>
+      <form id="memory-form">
+        <label for="address">Start at a register, name or address</label>
+        <div><input id="address" value="sp" autocomplete="off" spellcheck="false"><button type="submit">Show</button></div>
+      </form>
+      <div id="memory"></div>
+      <h2>Printed by the program</h2>
+      <pre id="output"></pre>
+    </section>
+  </div>
+</main>
+
+<main id="view-lab" hidden>
+  <section class="deep">
+    <h1 id="finding">Measuring…</h1>
+    <p>Every cycle a modelled five-stage processor spends, and why. Ask a question, or change the design below.</p>
+    <div id="questions"></div>
+  </section>
+  <div class="bench">
+    <form id="design" aria-label="Design">
+      <label class="wide">Program <select id="lab-program"></select></label>
+      <label>Data cache
+        <select id="cache-size"><option value="none">None needed</option><option value="512">512 bytes</option><option value="1k">1 KiB</option><option value="2k">2 KiB</option><option value="4k">4 KiB</option><option value="8k">8 KiB</option><option value="16k">16 KiB</option><option value="32k">32 KiB</option><option value="128k">128 KiB</option></select></label>
+      <label>Line
+        <select id="cache-line"><option value="8">8 bytes</option><option value="16">16 bytes</option><option value="32">32 bytes</option><option value="64">64 bytes</option><option value="128">128 bytes</option></select></label>
+      <label>Lines per set
+        <select id="cache-ways"><option>1</option><option>2</option><option>4</option><option>8</option><option value="all">All</option></select></label>
+      <label>Replace
+        <select id="cache-replacement"><option value="lru">LRU</option><option value="fifo">FIFO</option></select></label>
+      <label>Stores
+        <select id="cache-write"><option value="back">Write-back</option><option value="through">Write-through</option></select></label>
+      <label>Instruction cache
+        <select id="code-cache"><option value="none">None needed</option><option value="512">512 bytes</option><option value="1k">1 KiB</option><option value="4k">4 KiB</option><option value="16k">16 KiB</option></select></label>
+      <label>Memory delay
+        <select id="memory-delay"><option value="5">5 cycles</option><option value="10">10 cycles</option><option value="20">20 cycles</option><option value="50">50 cycles</option><option value="100">100 cycles</option></select></label>
+      <label>Forwarding
+        <select id="forwarding"><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Branches
+        <select id="predictor"><option value="not-taken">Never taken</option><option value="taken">Always taken</option><option value="backward">Taken if backward</option><option value="one-bit">One bit</option><option value="two-bit">Two bits</option></select></label>
+      <label>Multiply
+        <select id="multiply"><option value="1">1 cycle</option><option value="3">3 cycles</option><option value="5">5 cycles</option></select></label>
+      <label>Divide
+        <select id="divide"><option value="1">1 cycle</option><option value="10">10 cycles</option><option value="20">20 cycles</option><option value="35">35 cycles</option></select></label>
+      <button id="defaults" type="button" class="wide">Back to the default design</button>
+    </form>
+    <div class="results">
+      <p id="problem" role="alert" hidden></p>
+      <section>
+        <h2>Cycles per instruction</h2>
+        <ul class="legend">
+          <li><i class="working"></i>Working</li><li><i class="data"></i>Result not ready</li><li><i class="control"></i>Wrong path</li><li><i class="memory"></i>Data memory</li><li><i class="execute"></i>Multiply, divide</li><li><i class="fetch"></i>Instruction memory</li>
+        </ul>
+        <div id="bars"></div>
+        <div class="buttons">
+          <button id="keep" type="button">Keep for comparison</button>
+          <button id="forget" type="button">Forget the others</button>
+          <button id="copy" type="button">Copy as CSV</button>
+        </div>
+      </section>
+      <section>
+        <div class="split"><h2>Thirty instructions in the pipeline</h2>
+          <label>Starting <select id="skip"><option value="middle">in the middle</option><option value="start">at the beginning</option></select></label></div>
+        <div class="scroll"><div id="pipeline"></div></div>
+        <p class="note">One row per instruction, one column per cycle. Striped cells are cycles spent waiting.</p>
+      </section>
+      <section>
+        <h2>All numbers</h2>
+        <div class="scroll"><table id="numbers"></table></div>
+        <p class="note">These cycles belong to a model with stated rules, not to a real chip.</p>
+      </section>
+    </div>
+  </div>
+  <div id="tip" hidden></div>
+</main>
+
+<script type="text/plain" id="module">/*MODULE*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>
