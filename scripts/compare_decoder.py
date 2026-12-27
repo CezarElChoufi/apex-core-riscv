@@ -73,7 +73,9 @@ def main():
     check([tool("clang"), "--target=riscv32-unknown-elf", march, "-c", source, "-o", obj])
     listing = check([tool("llvm-objdump"), "-D", "-j", ".text", "-M", "no-aliases,numeric", "--no-print-imm-hex",
                      "--mattr=+m,+zicsr,+zifencei", f"--adjust-vma={BASE:#x}", obj])
-    theirs = re.findall(r"^\s*[0-9a-f]+: (?:[0-9a-f]{2} ){4}\s*(.*)$", listing, re.M)
+    # The word is printed as four bytes or as one number, depending on the version.
+    theirs = re.findall(r"^\s*[0-9a-f]+: (?:(?:[0-9a-f]{2} ){4}|[0-9a-f]{8}\b)\s*(.*)$",
+                        listing, re.M)
     ours = re.findall(r"^  [0-9a-f]{8}  [0-9a-f]{8}  (.*)$",
                       check([build_apex(), "dis", raw]), re.M)
     if not len(theirs) == len(ours) == len(data):

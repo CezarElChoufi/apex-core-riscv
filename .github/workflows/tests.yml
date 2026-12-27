@@ -39,8 +39,16 @@ jobs:
       - run: python scripts/riscv_tests.py
       - run: python scripts/guest_programs.py
       - run: python scripts/kernel.py
+      - name: Repeat the experiments; the published numbers must come out again
+        shell: bash
+        run: |
+          python scripts/experiments.py
+          python scripts/slice_experiment.py
+          git diff --exit-code -- results docs/figures
       - if: runner.os == 'Linux'
-        run: python scripts/compare_decoder.py && python scripts/compare_qemu.py --programs 200
+        run: python scripts/compare_decoder.py
+      - if: runner.os == 'Linux'
+        run: python scripts/compare_qemu.py --programs 200
 
   studio:
     strategy:

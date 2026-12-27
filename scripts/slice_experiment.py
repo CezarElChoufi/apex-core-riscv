@@ -5,11 +5,13 @@ lab counts cycles. The slice, the amount of data and the design vary. Each run i
 compared with one in which the tasks are never interrupted.
 
 Writes results/time-slice.csv, results/time-slice.md and two charts. The model
-is deterministic: every computer gets the same numbers.
+is deterministic: every computer gets the same numbers. The programs are in
+guest/prebuilt/slice-os.elf; --build compiles them again first.
 
-Needs: cargo, clang, ld.lld.
+Needs: cargo. With --build also clang and ld.lld.
 """
 
+import argparse
 import csv
 import json
 import subprocess
@@ -52,10 +54,15 @@ def table(head, rows):
 
 
 def main():
-    kernel, lib = ROOT / "guest" / "kernel", ROOT / "guest" / "lib"
-    elf = build_guest([*sorted(kernel.glob("*.S")), kernel / "kernel.c", kernel / "shell.c",
-                       ROOT / "guest" / "experiments" / "slice.c", lib / "console.c",
-                       lib / "memory.c"], BUILD / "guest" / "slice-os.elf")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build", action="store_true")
+    elf = ROOT / "guest" / "prebuilt" / "slice-os.elf"
+    if parser.parse_args().build:
+        kernel, lib = ROOT / "guest" / "kernel", ROOT / "guest" / "lib"
+        build_guest([*sorted(kernel.glob("*.S")), kernel / "kernel.c", kernel / "shell.c",
+                     ROOT / "guest" / "experiments" / "slice.c", lib / "console.c",
+                     lib / "memory.c"], elf)
+    BUILD.mkdir(exist_ok=True)
     apex = str(build_apex())
 
     def measure(run):
@@ -121,7 +128,7 @@ def main():
         lines = per_switch("slice", size, 1000, misses)
         rows.append([f"{size} KiB", f"{work:,.0f}", f"{code:,.0f}", f"{data:,.0f}",
                      f"{total:,.0f}", f"{lines:.0f}", size * 1024 // LINE])
-        bars.append((f"{size} KiB", [work, code, data]))
+        bars.append((f"{size} KiB", [work, code + data]))
     text.append(table(["Data per task", "Kernel's work", "Loading instructions", "Loading data",
                        "Total", "Extra data misses", "Lines the task uses"], rows))
     text += ["## Other cache sizes, with 8 KiB of data per task and a slice of 1 ms\n",
@@ -147,7 +154,7 @@ def main():
     (figures / "switch-cost.svg").write_text(charts.stacked_bars(
         "What one task switch costs",
         "Cycles per switch at a slice of 1 ms, by data per task (8 KiB data cache)", bars,
-        ["Kernel's work", "Loading instructions", "Loading data"], "Cycles", digits=0),
+        ["Kernel's work", "Reloading the caches"], "Cycles", digits=0),
         encoding="utf-8", newline="\n")
     print(f"{len(todo)} measurements written to results/time-slice.md")
 

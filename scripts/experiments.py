@@ -2,9 +2,11 @@
 
 Writes results/architecture.csv (every measurement), results/architecture.md
 (tables) and docs/figures/*.svg (charts). The model is deterministic: the same
-programs give the same numbers on every computer.
+programs give the same numbers on every computer. The programs are the ones built
+into the apex command, because another compiler version would produce slightly
+different ones.
 
-Needs: cargo, and the programs built by guest_programs.py.
+Needs: cargo.
 """
 
 import csv
@@ -14,7 +16,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import charts
-from common import BUILD, ROOT, WORKERS, build_apex
+from common import ROOT, WORKERS, build_apex
 
 CAUSES = ["data", "control", "fetch", "memory", "execute"]
 PROGRAMS = ["sort", "matrix", "primes", "fibonacci", "divide"]
@@ -57,7 +59,7 @@ def main():
         experiment, program, _, options = run
         # Leave out the start-up code, which clears the program's memory.
         start = "add_up" if experiment == "line" else "main"
-        done = subprocess.run([apex, "lab", str(BUILD / "guest" / f"{program}.elf"), "--json",
+        done = subprocess.run([apex, "lab", program, "--json",
                                "--from", start, *options], capture_output=True, text=True)
         if done.returncode != 0:
             sys.exit(f"error: {program} {options}: {done.stdout}{done.stderr}")
@@ -144,7 +146,7 @@ def main():
         rows.append([p, f"{back:,}", f"{through:,}"])
     text += ["## Bytes between data cache and memory\n",
              table(["Program", "Write-back", "Write-through"], rows)]
-    (ROOT / "results" / "architecture.md").write_text("\n".join(text))
+    (ROOT / "results" / "architecture.md").write_text("\n".join(text), encoding="utf-8", newline="\n")
 
     (figures / "cycles.svg").write_text(charts.stacked_bars(
         "Where the time goes",
@@ -154,19 +156,19 @@ def main():
           + [per(base[p], c) for c in ("data", "control", "memory", "execute")])
          for p in PROGRAMS],
         ["Working", "Result not ready", "Wrong path", "Data memory", "Multiply, divide"],
-        "Cycles per instruction"))
+        "Cycles per instruction"), encoding="utf-8", newline="\n")
     (figures / "cache-size.svg").write_text(charts.lines(
         "How large does the data cache need to be?",
         "Share of loads and stores that miss, by cache size (32-byte lines, 2 ways)",
         SIZE_NAMES,
         [(p, [miss_rate(found["size", p, s]) for s in SIZES])
-         for p in ["sort", "matrix", "primes"]], "Data cache size"))
+         for p in ["sort", "matrix", "primes"]], "Data cache size"), encoding="utf-8", newline="\n")
     (figures / "line-size.svg").write_text(charts.lines(
         "The same sum, in two directions",
         "Share of loads and stores that miss when adding up a 16 KiB matrix (4 KiB cache)",
         [f"{n} bytes" for n in LINES],
         [(p, [miss_rate(found["line", p, str(n)]) for n in LINES]) for p in ["rows", "columns"]],
-        "Cache line size"))
+        "Cache line size"), encoding="utf-8", newline="\n")
     print(f"{len(runs)} measurements written to results/architecture.md")
 
 
