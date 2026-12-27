@@ -5,6 +5,12 @@
 
 #include <stdint.h>
 
+/* Storing one of these stops the machine. A failure carries an exit code in
+ * its upper half. */
+#define EXIT_DEVICE  (*(volatile uint32_t *)0x00100000)
+#define EXIT_SUCCESS 0x5555u
+#define EXIT_FAILURE 0x3333u
+
 #define UART_DATA   (*(volatile uint8_t *)0x10000000)
 #define UART_STATUS (*(volatile uint8_t *)0x10000005)
 #define UART_INPUT_READY  0x01
@@ -18,10 +24,13 @@
 
 #define TICKS_PER_SECOND 10000000u
 
-#define MSTATUS_MIE (1u << 3) /* interrupts on */
-#define MIE_MSIE    (1u << 3) /* software interrupt enabled */
-#define MIE_MTIE    (1u << 7) /* timer interrupt enabled */
+#define MSTATUS_MIE  (1u << 3) /* interrupts on */
+#define MSTATUS_MPIE (1u << 7) /* interrupts were on before the trap */
+#define MSTATUS_MPP  (3u << 11) /* privilege before the trap; 3 is machine mode */
+#define MIE_MSIE     (1u << 3) /* software interrupt enabled */
+#define MIE_MTIE     (1u << 7) /* timer interrupt enabled */
 
+#define MCAUSE_ECALL    11u
 #define MCAUSE_SOFTWARE 0x80000003u
 #define MCAUSE_TIMER    0x80000007u
 

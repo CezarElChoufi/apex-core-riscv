@@ -10,10 +10,14 @@ use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
 
+/// Built from guest/kernel by scripts/kernel.py.
+const APEX_OS: &[u8] = include_bytes!("../../../guest/prebuilt/apex-os.elf");
+
 const USAGE: &str = "\
 apex - the APEX Core RISC-V computer
 
 usage:
+  apex os                       start APEX OS and its shell
   apex demo                     run a three-instruction program, explained
   apex run <program> [options]  run a guest program
   apex console <program>        run a program and type to it, in real time
@@ -29,9 +33,9 @@ options for run:
   --stats            print instruction count and host speed
   --state-log <file> write pc and registers before every instruction
 
-A program is an ELF file. A file ending in .bin is loaded as raw instructions
-at the start of RAM. What the guest prints goes to standard output; messages
-from apex itself go to standard error.
+A program is an ELF file, or the word os for the built-in APEX OS. A file ending
+in .bin is loaded as raw instructions at the start of RAM. What the guest prints
+goes to standard output; messages from apex itself go to standard error.
 ";
 
 struct Options {
@@ -48,6 +52,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let result = match args.as_slice() {
+        ["os"] => load("os", 16).and_then(console::run),
         ["demo"] => demo(),
         ["run", program, options @ ..] => parse_options(options).and_then(|o| run(program, &o)),
         ["console", program] => load(program, 16).and_then(console::run),
@@ -99,7 +104,10 @@ fn parse_options(args: &[&str]) -> Result<Options, String> {
 }
 
 fn load(path: &str, ram_mib: usize) -> Result<Machine, String> {
-    let file = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+    let file = match path {
+        "os" => APEX_OS.to_vec(),
+        _ => std::fs::read(path).map_err(|e| format!("{path}: {e}"))?,
+    };
     let image =
         if path.ends_with(".bin") { Ok(Image::from_raw(file)) } else { Image::from_elf(&file) };
     image.and_then(|i| Machine::new(i, ram_mib << 20)).map_err(|e| format!("{path}: {e}"))

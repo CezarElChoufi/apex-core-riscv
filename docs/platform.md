@@ -44,6 +44,10 @@ A 32-bit store to `0x0010_0000` stops the machine.
 If a program has a symbol named `tohost`, storing a non-zero word there also
 stops the machine. This is how the official RISC-V tests report results.
 
+A symbol named `console_echo` says that the program repeats the characters it
+receives. `apex console` then hides that echo, because the terminal has already
+shown the line.
+
 ## Console
 
 A 16550 serial port, without interrupts. Registers are one byte wide.

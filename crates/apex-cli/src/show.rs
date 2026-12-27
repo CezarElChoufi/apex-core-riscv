@@ -67,9 +67,13 @@ pub fn registers(cpu: &Cpu) -> String {
 
 /// Pass on what the guest printed since the last call.
 pub fn console(machine: &mut Machine) {
-    let text = machine.board.uart.take_output();
+    terminal(&machine.board.uart.take_output());
+}
+
+/// Send the guest's text to the terminal.
+pub fn terminal(text: &[u8]) {
     let mut out = io::stdout();
-    if out.write_all(&text).and_then(|()| out.flush()).is_err() {
+    if out.write_all(text).and_then(|()| out.flush()).is_err() {
         std::process::exit(0);
     }
 }

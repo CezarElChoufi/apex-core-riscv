@@ -13,22 +13,15 @@ import shutil
 import subprocess
 import sys
 
-from common import BUILD, ROOT, build_apex, check, tool
+from common import BUILD, ROOT, build_apex, build_guest
 
 EXPECTED = {"crash": 105}  # all others should return 0
 
 
 def build(source):
-    out = BUILD / "guest" / f"{source.stem}.elf"
     lib = ROOT / "guest" / "lib"
-    tool("ld.lld")
-    check([
-        tool("clang"), "--target=riscv32-unknown-elf", "-march=rv32im_zicsr", "-mabi=ilp32",
-        "-mcmodel=medany", "-std=c11", "-O2", "-g", "-Wall", "-Wextra", "-Werror",
-        "-ffreestanding", "-nostdlib", "-static", "-fuse-ld=lld", "-Wl,--no-relax",
-        f"-T{lib / 'link.ld'}", f"-I{lib}", lib / "start.S", lib / "console.c", source, "-o", out,
-    ])
-    return out
+    return build_guest([lib / "start.S", lib / "console.c", lib / "memory.c", source],
+                       BUILD / "guest" / f"{source.stem}.elf")
 
 
 def run_apex(apex, elf, given):
@@ -52,7 +45,6 @@ def run_qemu(qemu, elf, given):
 
 def main():
     apex = build_apex()
-    (BUILD / "guest").mkdir(parents=True, exist_ok=True)
     qemu = shutil.which("qemu-system-riscv32")
     failed = False
     print(f"{'program':<12}{'instructions':>14}{'M instr/s':>11}{'APEX':>9}{'QEMU':>9}")

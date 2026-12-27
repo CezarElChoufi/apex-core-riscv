@@ -1,7 +1,6 @@
 #include "console.h"
 #include "board.h"
 
-#include <stdarg.h>
 #include <stdbool.h>
 
 void put_char(char c)
@@ -61,6 +60,12 @@ void print(const char *format, ...)
     va_list args;
 
     va_start(args, format);
+    print_list(format, args);
+    va_end(args);
+}
+
+void print_list(const char *format, va_list args)
+{
     for (const char *p = format; *p != '\0'; p++) {
         if (*p != '%') {
             put_char(*p);
@@ -101,9 +106,7 @@ void print(const char *format, ...)
             put_char('%');
             break;
         default: /* a mistake in the format: stop before reading further */
-            va_end(args);
             return;
         }
     }
-    va_end(args);
 }

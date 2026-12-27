@@ -30,6 +30,20 @@ def check(command, **kwargs):
     return done.stdout
 
 
+def build_guest(sources, out):
+    """Compile guest C and assembly files and link them into one program."""
+    tool("ld.lld")
+    lib = ROOT / "guest" / "lib"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    check([
+        tool("clang"), "--target=riscv32-unknown-elf", "-march=rv32im_zicsr", "-mabi=ilp32",
+        "-mcmodel=medany", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+        "-ffreestanding", "-nostdlib", "-static", "-fuse-ld=lld", "-Wl,--no-relax",
+        "-Wl,--build-id=none", f"-T{lib / 'link.ld'}", f"-I{lib}", *sources, "-o", out,
+    ])
+    return out
+
+
 def build_apex():
     """Build the optimised emulator and return the path of its executable."""
     check([tool("cargo"), "build", "--release", "--quiet"], cwd=ROOT)
