@@ -1,0 +1,72 @@
+# One instruction per line: machine word, then assembly text.
+# The words were produced by clang 18 (LLVM) from the text. Every instruction is
+# taken to be at address 0x80000000, which fixes the jump and branch targets.
+000000b7  lui x1, 0x0
+ffffffb7  lui x31, 0xfffff
+80000297  auipc x5, 0x80000
+00001317  auipc x6, 0x1
+0000006f  jal x0, 0x80000000
+001000ef  jal x1, 0x80000800
+7fffffef  jal x31, 0x800ffffe
+8000016f  jal x2, 0x7ff00000
+000100e7  jalr x1, 0(x2)
+7fff8067  jalr x0, 2047(x31)
+800302e7  jalr x5, -2048(x6)
+7e208fe3  beq x1, x2, 0x80000ffe
+80419063  bne x3, x4, 0x7ffff000
+0062c0e3  blt x5, x6, 0x80000800
+0083d863  bge x7, x8, 0x80000010
+fea4efe3  bltu x9, x10, 0x7ffffffe
+020ff063  bgeu x31, x0, 0x80000020
+fff10083  lb x1, -1(x2)
+00221183  lh x3, 2(x4)
+7ff32283  lw x5, 2047(x6)
+80044383  lbu x7, -2048(x8)
+00055483  lhu x9, 0(x10)
+fe110fa3  sb x1, -1(x2)
+00321fa3  sh x3, 31(x4)
+02532023  sw x5, 32(x6)
+81f02023  sw x31, -2048(x0)
+7e0fafa3  sw x0, 2047(x31)
+80010093  addi x1, x2, -2048
+00000013  addi x0, x0, 0
+7ff22193  slti x3, x4, 2047
+fff33293  sltiu x5, x6, -1
+fff44393  xori x7, x8, -1
+55556493  ori x9, x10, 1365
+0ff67593  andi x11, x12, 255
+00071693  slli x13, x14, 0
+01f71693  slli x13, x14, 31
+00185793  srli x15, x16, 1
+41f95893  srai x17, x18, 31
+003100b3  add x1, x2, x3
+40628233  sub x4, x5, x6
+009413b3  sll x7, x8, x9
+00c5a533  slt x10, x11, x12
+00f736b3  sltu x13, x14, x15
+0128c833  xor x16, x17, x18
+015a59b3  srl x19, x20, x21
+418bdb33  sra x22, x23, x24
+01bd6cb3  or x25, x26, x27
+01eefe33  and x28, x29, x30
+023100b3  mul x1, x2, x3
+02629233  mulh x4, x5, x6
+029423b3  mulhsu x7, x8, x9
+02c5b533  mulhu x10, x11, x12
+02f746b3  div x13, x14, x15
+0328d833  divu x16, x17, x18
+035a69b3  rem x19, x20, x21
+038bfb33  remu x22, x23, x24
+0000100f  fence.i
+00000073  ecall
+00100073  ebreak
+30200073  mret
+10500073  wfi
+300110f3  csrrw x1, mstatus, x2
+341021f3  csrrs x3, mepc, x0
+3422b273  csrrc x4, mcause, x5
+30505373  csrrwi x6, mtvec, 0
+340fe3f3  csrrsi x7, mscratch, 31
+30447473  csrrci x8, mie, 8
+b02024f3  csrrs x9, minstret, x0
+f1402573  csrrs x10, mhartid, x0

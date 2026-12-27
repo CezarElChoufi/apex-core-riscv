@@ -1,0 +1,18 @@
+[package]
+name = "apex-cli"
+description = "Command-line runner and debugger for APEX Core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "apex"
+path = "src/main.rs"
+
+[dependencies]
+apex-cpu = { path = "../apex-cpu" }
+apex-machine = { path = "../apex-machine" }
+
+[lints]
+workspace = true
