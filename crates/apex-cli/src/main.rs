@@ -2,6 +2,7 @@
 
 mod console;
 mod debugger;
+mod lab;
 mod show;
 
 use apex_cpu::decode;
@@ -23,6 +24,7 @@ usage:
   apex console <program>        run a program and type to it, in real time
   apex debug <program>          step through a program interactively
   apex dis <program>            list a program's instructions
+  apex lab <program> [options]  measure it on a modelled hardware design
 
 options for run:
   --max <n>          stop after n instructions (default 100000000)
@@ -32,6 +34,19 @@ options for run:
   --regs             print the registers at the end
   --stats            print instruction count and host speed
   --state-log <file> write pc and registers before every instruction
+
+options for lab (the values shown are the defaults):
+  --icache 4k:32:2           size:line:ways, or none for a perfect memory;
+  --dcache 4k:32:2             add :fifo or :through to change the policy
+  --miss 20                  extra cycles to reach memory
+  --predictor two-bit:256    or not-taken, taken, backward, one-bit:<entries>
+  --multiply 3 --divide 20   cycles in the execute stage
+  --no-forwarding            results must go through the registers
+  --from <symbol|address>    start measuring there, for example at main
+  --timeline <n>             draw the first n instructions, at most 60
+  --json                     machine-readable result
+  --accesses <file>          write every load and store: r or w, address, bytes
+  --max <n>, --input <file>  as for run
 
 A program is an ELF file, or the word os for the built-in APEX OS. A file ending
 in .bin is loaded as raw instructions at the start of RAM. What the guest prints
@@ -57,6 +72,7 @@ fn main() -> ExitCode {
         ["run", program, options @ ..] => parse_options(options).and_then(|o| run(program, &o)),
         ["console", program] => load(program, 16).and_then(console::run),
         ["debug", program] => load(program, 16).and_then(debugger::run),
+        ["lab", program, options @ ..] => lab::run(program, options),
         ["dis", program] => load(program, 16).map(|m| dis(&m)),
         [] | ["help" | "--help" | "-h"] => {
             print!("{USAGE}");

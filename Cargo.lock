@@ -3,9 +3,18 @@
 version = 4
 
 [[package]]
+name = "apex-archlab"
+version = "0.1.0"
+dependencies = [
+ "apex-cpu",
+ "apex-machine",
+]
+
+[[package]]
 name = "apex-cli"
 version = "0.1.0"
 dependencies = [
+ "apex-archlab",
  "apex-cpu",
  "apex-machine",
 ]

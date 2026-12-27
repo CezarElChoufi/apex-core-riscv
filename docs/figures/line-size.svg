@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="The same sum, in two directions" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">The same sum, in two directions</text>
+<text x="24.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">Share of loads and stores that miss when adding up a 16 KiB matrix (4 KiB cache)</text>
+<line x1="56" y1="340.0" x2="650" y2="340.0" stroke="#c2c2c2"/>
+<text x="48.0" y="344.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0%</text>
+<line x1="56" y1="288.8" x2="650" y2="288.8" stroke="#e7e7e7"/>
+<text x="48.0" y="292.8" font-size="12" fill="#666666" text-anchor="end" font-weight="400">20%</text>
+<line x1="56" y1="237.6" x2="650" y2="237.6" stroke="#e7e7e7"/>
+<text x="48.0" y="241.6" font-size="12" fill="#666666" text-anchor="end" font-weight="400">40%</text>
+<line x1="56" y1="186.4" x2="650" y2="186.4" stroke="#e7e7e7"/>
+<text x="48.0" y="190.4" font-size="12" fill="#666666" text-anchor="end" font-weight="400">60%</text>
+<line x1="56" y1="135.2" x2="650" y2="135.2" stroke="#e7e7e7"/>
+<text x="48.0" y="139.2" font-size="12" fill="#666666" text-anchor="end" font-weight="400">80%</text>
+<line x1="56" y1="84.0" x2="650" y2="84.0" stroke="#e7e7e7"/>
+<text x="48.0" y="88.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">100%</text>
+<text x="56.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">8 bytes</text>
+<text x="204.5" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">16 bytes</text>
+<text x="353.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">32 bytes</text>
+<text x="501.5" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">64 bytes</text>
+<text x="650.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">128 bytes</text>
+<polyline points="56.0,212.0 204.5,276.0 353.0,307.9 501.5,323.9 650.0,331.9" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="212.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="204.5" cy="276.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="353.0" cy="307.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="501.5" cy="323.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="650.0" cy="331.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="56.0,84.0 204.5,84.0 353.0,84.0 501.5,84.0 650.0,84.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="84.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="204.5" cy="84.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="353.0" cy="84.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="501.5" cy="84.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="650.0" cy="84.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="662.0" y="335.9" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400">rows</text>
+<text x="662.0" y="88.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400">columns</text>
+<text x="56.0" y="384.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Cache line size</text>
+</svg>

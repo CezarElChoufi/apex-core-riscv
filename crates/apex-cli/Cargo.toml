@@ -11,6 +11,7 @@ name = "apex"
 path = "src/main.rs"
 
 [dependencies]
+apex-archlab = { path = "../apex-archlab" }
 apex-cpu = { path = "../apex-cpu" }
 apex-machine = { path = "../apex-machine" }
 

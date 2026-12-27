@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/apex-cpu", "crates/apex-machine", "crates/apex-cli"]
+members = ["crates/apex-cpu", "crates/apex-machine", "crates/apex-archlab", "crates/apex-cli"]
 
 [workspace.package]
 version = "0.1.0"
