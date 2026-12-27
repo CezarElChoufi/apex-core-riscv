@@ -1,6 +1,7 @@
 {
   "name": "apex-studio",
   "private": true,
+  "license": "MIT",
   "description": "The browser interface of APEX Core",
   "type": "module",
   "scripts": {

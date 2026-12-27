@@ -19,7 +19,7 @@ conditions for calling it finished, set before the first line was written:
 | The interface shows real emulator state | Yes: compared with the command |
 | Benchmarks separate host speed from modelled speed | Yes |
 | Resource use is measured on a laptop | Not yet: only on cloud machines |
-| Documentation of installation, design, limits, licenses | Yes, except the project's own license |
+| Documentation of installation, design, limits, licenses | Yes: MIT license, third-party material listed |
 | The demonstration shows real execution | Yes |
 | Nothing unfinished is advertised | Yes: each chapter lists its limits |
 

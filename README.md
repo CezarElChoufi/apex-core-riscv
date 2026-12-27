@@ -117,7 +117,10 @@ results/               measured results
 docs/                  specifications and the project report
 ```
 
-[Third-party material and licenses](THIRD-PARTY.md)
+## License
+
+[MIT](LICENSE). The fonts embedded in APEX Studio have their own license; see
+[THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## How it was made
 
