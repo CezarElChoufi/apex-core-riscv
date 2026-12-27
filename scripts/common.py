@@ -39,7 +39,8 @@ def build_guest(sources, out):
         tool("clang"), "--target=riscv32-unknown-elf", "-march=rv32im_zicsr", "-mabi=ilp32",
         "-mcmodel=medany", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
         "-ffreestanding", "-nostdlib", "-static", "-fuse-ld=lld", "-Wl,--no-relax",
-        "-Wl,--build-id=none", f"-T{lib / 'link.ld'}", f"-I{lib}", *sources, "-o", out,
+        "-Wl,--build-id=none", f"-T{lib / 'link.ld'}", f"-I{lib}",
+        f"-I{ROOT / 'guest' / 'kernel'}", *sources, "-o", out,
     ])
     return out
 

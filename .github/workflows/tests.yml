@@ -1,0 +1,65 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # What a user with nothing but Rust can do, on both systems, and everything
+  # that also needs a RISC-V compiler.
+  emulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install LLVM and QEMU
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang lld llvm qemu-system-misc
+      - run: rustc --version && cargo --version && clang --version
+      - run: cargo test
+      - run: cargo run --release -p apex-cli -- demo
+      - run: cargo run --release -p apex-cli -- run hello
+      - run: cargo run --release -p apex-cli -- lab matrix --from main
+      - run: python scripts/riscv_tests.py
+      - run: python scripts/guest_programs.py
+      - run: python scripts/kernel.py
+      - if: runner.os == 'Linux'
+        run: python scripts/compare_decoder.py && python scripts/compare_qemu.py --programs 200
+
+  studio:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm ci
+        working-directory: studio
+      - run: npm install --no-save playwright && npx playwright install chromium
+        working-directory: studio
+      - run: python scripts/studio.py --test

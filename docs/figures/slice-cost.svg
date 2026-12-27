@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Short time slices can be expensive" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Short time slices can be expensive</text>
+<text x="24.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">Extra cycles compared with never switching, for two tasks and an 8 KiB data cache</text>
+<rect x="24" y="69" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="40.0" y="78.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">2 KiB per task</text>
+<rect x="150.39999999999998" y="69" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="166.4" y="78.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">4 KiB per task</text>
+<rect x="276.79999999999995" y="69" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="292.8" y="78.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">8 KiB per task</text>
+<rect x="403.19999999999993" y="69" width="10" height="10" rx="2" fill="#f2a600"/>
+<text x="419.2" y="78.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">16 KiB per task</text>
+<line x1="56" y1="340.0" x2="712" y2="340.0" stroke="#c2c2c2"/>
+<text x="48.0" y="344.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0%</text>
+<line x1="56" y1="292.8" x2="712" y2="292.8" stroke="#e7e7e7"/>
+<text x="48.0" y="296.8" font-size="12" fill="#666666" text-anchor="end" font-weight="400">10%</text>
+<line x1="56" y1="245.6" x2="712" y2="245.6" stroke="#e7e7e7"/>
+<text x="48.0" y="249.6" font-size="12" fill="#666666" text-anchor="end" font-weight="400">20%</text>
+<line x1="56" y1="198.4" x2="712" y2="198.4" stroke="#e7e7e7"/>
+<text x="48.0" y="202.4" font-size="12" fill="#666666" text-anchor="end" font-weight="400">30%</text>
+<line x1="56" y1="151.2" x2="712" y2="151.2" stroke="#e7e7e7"/>
+<text x="48.0" y="155.2" font-size="12" fill="#666666" text-anchor="end" font-weight="400">40%</text>
+<line x1="56" y1="104.0" x2="712" y2="104.0" stroke="#e7e7e7"/>
+<text x="48.0" y="108.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">50%</text>
+<text x="56.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.1 ms</text>
+<text x="165.3" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.2 ms</text>
+<text x="274.7" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.5 ms</text>
+<text x="384.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1 ms</text>
+<text x="493.3" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">2 ms</text>
+<text x="602.7" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">5 ms</text>
+<text x="712.0" y="360.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">10 ms</text>
+<polyline points="56.0,297.0 165.3,319.0 274.7,331.7 384.0,335.9 493.3,337.9 602.7,339.2 712.0,339.6" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="297.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="165.3" cy="319.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="274.7" cy="331.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="384.0" cy="335.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="493.3" cy="337.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="602.7" cy="339.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="712.0" cy="339.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="56.0,289.3 165.3,315.2 274.7,330.2 384.0,335.1 493.3,337.6 602.7,339.0 712.0,339.5" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="289.3" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="165.3" cy="315.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="274.7" cy="330.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="384.0" cy="335.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="493.3" cy="337.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="602.7" cy="339.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="712.0" cy="339.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="56.0,111.4 165.3,227.8 274.7,295.7 384.0,318.0 493.3,329.1 602.7,335.7 712.0,337.9" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="111.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="165.3" cy="227.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="274.7" cy="295.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="384.0" cy="318.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="493.3" cy="329.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="602.7" cy="335.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="712.0" cy="337.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polyline points="56.0,307.9 165.3,324.3 274.7,333.8 384.0,336.9 493.3,338.5 602.7,339.4 712.0,339.7" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="307.9" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="165.3" cy="324.3" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="274.7" cy="333.8" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="384.0" cy="336.9" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="493.3" cy="338.5" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="602.7" cy="339.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="712.0" cy="339.7" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="56.0" y="384.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Time slice</text>
+</svg>

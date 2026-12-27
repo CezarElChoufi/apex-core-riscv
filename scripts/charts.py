@@ -11,7 +11,7 @@ WIDTH = 760
 
 def ticks_for(largest):
     """About five round steps from zero to at least the largest value."""
-    for step in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100):
+    for step in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000):
         if largest <= 6 * step:
             break
     count = 1
@@ -43,7 +43,7 @@ def legend(names, y):
     return parts
 
 
-def stacked_bars(title, subtitle, rows, parts, axis_title):
+def stacked_bars(title, subtitle, rows, parts, axis_title, digits=2):
     """Horizontal bars. rows: [(name, [value of each part])]."""
     left, right, top, pitch, thick = 100, 60, 104, 40, 22
     bottom = top + pitch * len(rows)
@@ -54,7 +54,7 @@ def stacked_bars(title, subtitle, rows, parts, axis_title):
         x = left + tick * scale
         body.append(f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{bottom}" '
                     f'stroke="{AXIS if tick == 0 else GRID}"/>')
-        body.append(text(x, bottom + 18, f"{tick:g}", anchor="middle"))
+        body.append(text(x, bottom + 18, f"{tick:,g}", anchor="middle"))
     for i, (name, values) in enumerate(rows):
         y = top + pitch * i + (pitch - thick) / 2
         body.append(text(left - 10, y + thick / 2 + 4, name, 12.5, INK, "end"))
@@ -74,7 +74,7 @@ def stacked_bars(title, subtitle, rows, parts, axis_title):
                 body.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{thick}" '
                             f'fill="{SERIES[n]}"/>')
             x += width
-        body.append(text(x + 8, y + thick / 2 + 4, f"{sum(values):.2f}", 12.5, INK, weight=600))
+        body.append(text(x + 8, y + thick / 2 + 4, f"{sum(values):,.{digits}f}", 12.5, INK, weight=600))
     body.append(text(left, bottom + 40, axis_title))
     return document(bottom + 56, title, subtitle, body)
 
