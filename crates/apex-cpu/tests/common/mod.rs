@@ -122,6 +122,19 @@ pub fn addi(rd: u32, rs1: u32, imm: i32) -> u32 {
     i(imm, rs1, 0, rd, 0x13)
 }
 
+/// Machine-mode CSR numbers used by several tests.
+pub const MSTATUS: u16 = 0x300;
+pub const MIE: u16 = 0x304;
+pub const MTVEC: u16 = 0x305;
+pub const MEPC: u16 = 0x341;
+pub const MCAUSE: u16 = 0x342;
+pub const MTVAL: u16 = 0x343;
+pub const MIP: u16 = 0x344;
+pub const MCYCLE: u16 = 0xb00;
+pub const MINSTRET: u16 = 0xb02;
+
+pub const MRET: u32 = 0x3020_0073;
+
 /// `csrrw rd, csr, rs1`
 pub fn csrrw(rd: u32, csr: u16, rs1: u32) -> u32 {
     i(i32::from(csr), rs1, 1, rd, 0x73)

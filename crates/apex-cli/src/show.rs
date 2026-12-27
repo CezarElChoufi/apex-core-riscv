@@ -1,7 +1,7 @@
 //! Text formatting shared by the runner and the debugger.
 
 use apex_cpu::{decode, disassemble, Cpu, Step};
-use apex_machine::Image;
+use apex_machine::{Image, Machine};
 use std::fmt::Write as _;
 use std::io::{self, Write as _};
 
@@ -27,6 +27,13 @@ pub fn instruction(pc: u32, word: u32) -> String {
 
 /// One executed instruction and what it changed.
 pub fn step(step: &Step, image: &Image) -> String {
+    if let Some(interrupt) = step.interrupt {
+        let place = image.describe(step.next_pc).unwrap_or_default();
+        return format!(
+            "{:08x}  -- {interrupt:?} interrupt --  -> {:#x} <{place}>",
+            step.pc, step.next_pc
+        );
+    }
     let mut line = match step.word {
         Some(word) => format!("{:<48}", instruction(step.pc, word)),
         None => format!("{:08x}  (nothing to fetch)", step.pc),
@@ -56,6 +63,15 @@ pub fn registers(cpu: &Cpu) -> String {
         let _ = write!(out, "{name:<8} {value:08x}{end}");
     }
     out
+}
+
+/// Pass on what the guest printed since the last call.
+pub fn console(machine: &mut Machine) {
+    let text = machine.board.uart.take_output();
+    let mut out = io::stdout();
+    if out.write_all(&text).and_then(|()| out.flush()).is_err() {
+        std::process::exit(0);
+    }
 }
 
 /// `pc x1 .. x31` in hexadecimal, for comparison with other emulators.

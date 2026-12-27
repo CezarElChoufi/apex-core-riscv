@@ -14,7 +14,7 @@ mod disasm;
 mod isa;
 
 pub use bus::{Bus, BusError, Width};
-pub use cpu::{Cpu, Exception, MemAccess, Step, Trap};
+pub use cpu::{Cpu, Exception, Interrupt, MemAccess, Step, Trap};
 pub use csr::{csr_name, Csrs};
 pub use disasm::disassemble;
 pub use isa::{decode, AluOp, BranchOp, CsrOp, CsrSource, Instr, LoadOp, MulOp, Reg};

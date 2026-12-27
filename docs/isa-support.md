@@ -24,10 +24,15 @@ Any other word raises an illegal-instruction exception.
 |---|---|
 | Misaligned loads and stores | raise an exception |
 | FENCE, FENCE.I | do nothing; memory is always up to date |
-| WFI | returns immediately |
+| WFI | returns immediately; the board may move the clock forward (see [platform.md](platform.md)) |
 | `mtval` after EBREAK | zero |
 | `mtval` after an illegal instruction | the instruction word |
 | `mcycle` | advances by one per step; it does not model real timing |
+
+## Interrupts
+
+Software (cause 3) and timer (cause 7) interrupts are supported, in direct and
+vectored mode. Software has priority. They are taken between instructions.
 
 ## Control registers
 
@@ -36,7 +41,7 @@ Any other word raises an illegal-instruction exception.
 | `mstatus` | MIE and MPIE are writable; MPP always reads as machine mode |
 | `mtvec` | direct and vectored modes; exceptions always go to the base address |
 | `mie` | software, timer and external enable bits |
-| `mip` | reads as zero until stage 2 connects interrupt sources |
+| `mip` | shows the software and timer requests; read-only, cleared at the device |
 | `mscratch`, `mepc`, `mcause`, `mtval` | writable; the low two bits of `mepc` are always zero |
 | `mcycle`, `minstret` and upper halves | writable 64-bit counters |
 | `cycle`, `instret` and upper halves | read-only copies |
@@ -49,7 +54,7 @@ illegal-instruction exception.
 
 ## Not supported
 
-- Interrupts (stage 2)
+- External interrupts: `mie` has the enable bit, but no device raises one
 - User and supervisor modes, virtual memory, physical memory protection
 - Compressed (C), atomic (A), floating-point (F, D) and vector (V) instructions
 - The `time` counter, hardware breakpoint registers, `mcountinhibit`
@@ -64,7 +69,7 @@ Measured on 27 December 2026 on Linux.
 | Official tests, `rv32um` | 8 of 8 passed |
 | Official tests, `rv32mi` | 14 of 14 passed |
 | Decoder compared with LLVM 18 | 200,156 words, no unexplained differences |
-| Execution compared with QEMU 8.2.2 | 1,653,700 instructions, no differences |
+| Execution compared with QEMU 8.2.2 | 1,681,773 instructions, including 36,928 exceptions and 2,054 interrupts, no differences |
 
 Three official tests were not run because they need features APEX does not have:
 `rv32ui/ma_data` (misaligned access), `rv32mi/breakpoint` (hardware breakpoint

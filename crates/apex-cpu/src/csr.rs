@@ -4,6 +4,8 @@
 //! writes or accept only certain values, so every access goes through
 //! [`Csrs::read`] and [`Csrs::write`] rather than touching fields directly.
 
+use crate::Interrupt;
+
 const MSTATUS_MIE: u32 = 1 << 3;
 const MSTATUS_MPIE: u32 = 1 << 7;
 /// "Previous privilege" reads as machine mode because no other mode exists.
@@ -13,7 +15,9 @@ const MSTATUS_MPP: u32 = 0b11 << 11;
 const MISA: u32 = (1 << 30) | (1 << 8) | (1 << 12);
 
 /// Software, timer and external machine interrupts.
-const MIE_WRITABLE: u32 = (1 << 3) | (1 << 7) | (1 << 11);
+const MIE_WRITABLE: u32 = SOFTWARE_BIT | TIMER_BIT | (1 << 11);
+const SOFTWARE_BIT: u32 = 1 << Interrupt::Software as u32;
+const TIMER_BIT: u32 = 1 << Interrupt::Timer as u32;
 
 const CSRS: &[(u16, &str)] = &[
     (0x300, "mstatus"),
@@ -51,6 +55,8 @@ pub struct Csrs {
     /// Only the MIE and MPIE bits; the rest is constant.
     mstatus: u32,
     mie: u32,
+    /// The interrupt lines as devices currently drive them.
+    mip: u32,
     mtvec: u32,
     mscratch: u32,
     mepc: u32,
@@ -77,8 +83,7 @@ impl Csrs {
             0x341 => self.mepc,
             0x342 => self.mcause,
             0x343 => self.mtval,
-            // No interrupt sources are connected yet.
-            0x344 => 0,
+            0x344 => self.mip,
             0xb00 | 0xc00 => self.mcycle as u32,
             0xb02 | 0xc02 => self.minstret as u32,
             0xb80 | 0xc80 => (self.mcycle >> 32) as u32,
@@ -117,7 +122,8 @@ impl Csrs {
             0xb80 => self.set_mcycle(self.mcycle & 0xffff_ffff | u64::from(value) << 32),
             0xb02 => self.set_minstret(self.minstret & !0xffff_ffff | u64::from(value)),
             0xb82 => self.set_minstret(self.minstret & 0xffff_ffff | u64::from(value) << 32),
-            // Present, but every bit ignores writes.
+            // Present, but every bit ignores writes. In particular, a pending
+            // interrupt is cleared at the device that raised it, not in `mip`.
             0x301 | 0x310 | 0x344 => {}
             0xb03..=0xb1f | 0xb83..=0xb9f | 0x323..=0x33f => {}
             _ => return None,
@@ -133,6 +139,44 @@ impl Csrs {
     fn set_minstret(&mut self, value: u64) {
         self.minstret = value;
         self.wrote_minstret = true;
+    }
+
+    pub(crate) fn set_interrupt_lines(&mut self, software: bool, timer: bool) {
+        self.mip = if software { SOFTWARE_BIT } else { 0 } | if timer { TIMER_BIT } else { 0 };
+    }
+
+    /// Whether an enabled interrupt is waiting. This is what ends a WFI, even
+    /// while interrupts as a whole are switched off.
+    pub fn interrupt_waiting(&self) -> bool {
+        self.mip & self.mie != 0
+    }
+
+    pub fn timer_interrupt_enabled(&self) -> bool {
+        self.mie & TIMER_BIT != 0
+    }
+
+    /// The interrupt to take now, if any. Software goes before timer.
+    pub(crate) fn interrupt_to_take(&self) -> Option<Interrupt> {
+        if self.mstatus & MSTATUS_MIE == 0 {
+            return None;
+        }
+        match self.mip & self.mie {
+            0 => None,
+            ready if ready & SOFTWARE_BIT != 0 => Some(Interrupt::Software),
+            _ => Some(Interrupt::Timer),
+        }
+    }
+
+    /// Like [`Self::enter_trap`], but the top bit of `mcause` marks it as an
+    /// interrupt, and vectored mode gives each one its own entry point.
+    pub(crate) fn enter_interrupt(&mut self, interrupt: Interrupt, pc: u32) -> u32 {
+        let code = interrupt as u32;
+        let base = self.enter_trap(1 << 31 | code, pc, 0);
+        if self.mtvec & 0b11 == 1 {
+            base.wrapping_add(4 * code)
+        } else {
+            base
+        }
     }
 
     /// Save where we were and switch interrupts off. Returns the address of
@@ -154,7 +198,7 @@ impl Csrs {
     }
 
     /// Where exceptions go. Vectored mode spreads out interrupts only.
-    pub fn trap_vector(&self) -> u32 {
+    fn trap_vector(&self) -> u32 {
         self.mtvec & !0b11
     }
 

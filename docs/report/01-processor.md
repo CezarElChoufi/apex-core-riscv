@@ -315,7 +315,8 @@ is no operating system underneath to do it.
 
 Testing your own understanding with your own tests has a weakness: if you
 misread the specification, the code and the test are wrong together. So most of
-the evidence comes from sources that share no code with APEX.
+the evidence comes from sources that share no code with APEX. The numbers below
+are from the end of stage 1; [chapter 2](02-virtual-computer.md) has newer ones.
 
 **Our own tests: 40.** They check edge cases with exact values, and check that
 20,000 deliberately damaged program files never crash the emulator.
@@ -392,7 +393,8 @@ and so can the test. The specification decides.
 
 ## 12. Limits
 
-- Interrupts are not connected yet. That is stage 2.
+- This chapter covers exceptions but not interrupts. Those are in
+  [chapter 2](02-virtual-computer.md).
 - Only machine mode exists, so guest code has no protection from other guest code.
 - `mcycle` counts one per instruction. It is not a timing model.
 - Passing these tests is strong evidence, not proof, and it is not an official
@@ -415,7 +417,8 @@ Build the C programs (needs Python and LLVM):
 python scripts/guest_programs.py
 ```
 
-Watch the first 20 instructions of a program:
+Watch the first 20 instructions of a program (`apex` prints its own messages to
+standard error):
 
 ```
 cargo run --release -p apex-cli -- run build/guest/sum.elf --trace 20

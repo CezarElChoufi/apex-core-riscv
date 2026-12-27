@@ -19,6 +19,15 @@ pub enum Exception {
     EnvironmentCall = 11,
 }
 
+/// Requests from devices, with their standard codes. They arrive between
+/// instructions and have nothing to do with the instruction they interrupt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum Interrupt {
+    Software = 3,
+    Timer = 7,
+}
+
 /// An exception plus the detail the guest finds in `mtval`: the offending
 /// address, or the instruction word for an illegal instruction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,7 +59,9 @@ pub struct MemAccess {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Step {
     pub pc: u32,
-    /// `None` if the fetch itself failed.
+    /// Set if this step took an interrupt instead of running an instruction.
+    pub interrupt: Option<Interrupt>,
+    /// `None` if nothing was fetched: the fetch failed or was interrupted.
     pub word: Option<u32>,
     /// `None` if the word was not a valid instruction.
     pub instr: Option<Instr>,
@@ -105,11 +116,33 @@ impl Cpu {
         &self.csr
     }
 
-    /// Execute one instruction, or take one exception.
+    /// Tell the processor which interrupt lines are on. Devices keep a line on
+    /// until the guest deals with its cause.
+    pub fn set_interrupt_lines(&mut self, software: bool, timer: bool) {
+        self.csr.set_interrupt_lines(software, timer);
+    }
+
+    /// Execute one instruction, or take one interrupt or exception.
     pub fn step<B: Bus + ?Sized>(&mut self, bus: &mut B) -> Step {
         let pc = self.pc;
-        let mut step =
-            Step { pc, word: None, instr: None, write: None, mem: None, trap: None, next_pc: pc };
+        let mut step = Step {
+            pc,
+            interrupt: None,
+            word: None,
+            instr: None,
+            write: None,
+            mem: None,
+            trap: None,
+            next_pc: pc,
+        };
+
+        if let Some(interrupt) = self.csr.interrupt_to_take() {
+            self.pc = self.csr.enter_interrupt(interrupt, pc);
+            self.csr.tick(false);
+            step.interrupt = Some(interrupt);
+            step.next_pc = self.pc;
+            return step;
+        }
 
         let outcome = match bus.fetch(pc) {
             Err(_) => Err(Trap::new(Exception::InstructionAccessFault, pc)),
@@ -215,7 +248,8 @@ impl Cpu {
             // One processor, executing in order, with no instruction cache:
             // memory is always up to date, so there is nothing to wait for.
             Instr::Fence | Instr::FenceI => {}
-            // The specification allows WFI to return immediately.
+            // The specification allows WFI to return immediately. The machine
+            // around the processor may use the pause to skip idle time.
             Instr::Wfi => {}
 
             Instr::Ecall => return Err(Trap::new(Exception::EnvironmentCall, 0)),

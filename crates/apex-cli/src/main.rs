@@ -1,10 +1,11 @@
 //! `apex`: run, trace and debug guest programs from a terminal.
 
+mod console;
 mod debugger;
 mod show;
 
 use apex_cpu::decode;
-use apex_machine::{Image, Machine, Stop, RAM_BASE};
+use apex_machine::{Image, Limits, Machine, Stop, RAM_BASE};
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 use std::time::Instant;
@@ -15,11 +16,13 @@ apex - the APEX Core RISC-V computer
 usage:
   apex demo                     run a three-instruction program, explained
   apex run <program> [options]  run a guest program
+  apex console <program>        run a program and type to it, in real time
   apex debug <program>          step through a program interactively
   apex dis <program>            list a program's instructions
 
 options for run:
   --max <n>          stop after n instructions (default 100000000)
+  --input <file>     what the guest reads from its console
   --ram <MiB>        guest memory size, 1 to 1024 (default 16)
   --trace <n>        print the first n instructions as they execute
   --regs             print the registers at the end
@@ -27,11 +30,13 @@ options for run:
   --state-log <file> write pc and registers before every instruction
 
 A program is an ELF file. A file ending in .bin is loaded as raw instructions
-at the start of RAM.
+at the start of RAM. What the guest prints goes to standard output; messages
+from apex itself go to standard error.
 ";
 
 struct Options {
     max: u64,
+    input: Option<String>,
     ram_mib: usize,
     trace: u64,
     regs: bool,
@@ -45,6 +50,7 @@ fn main() -> ExitCode {
     let result = match args.as_slice() {
         ["demo"] => demo(),
         ["run", program, options @ ..] => parse_options(options).and_then(|o| run(program, &o)),
+        ["console", program] => load(program, 16).and_then(console::run),
         ["debug", program] => load(program, 16).and_then(debugger::run),
         ["dis", program] => load(program, 16).map(|m| dis(&m)),
         [] | ["help" | "--help" | "-h"] => {
@@ -62,6 +68,7 @@ fn main() -> ExitCode {
 fn parse_options(args: &[&str]) -> Result<Options, String> {
     let mut o = Options {
         max: 100_000_000,
+        input: None,
         ram_mib: 16,
         trace: 0,
         regs: false,
@@ -75,6 +82,7 @@ fn parse_options(args: &[&str]) -> Result<Options, String> {
         match arg {
             "--max" => o.max = number(value()?)?,
             "--trace" => o.trace = number(value()?)?,
+            "--input" => o.input = Some(value()?.to_string()),
             "--ram" => {
                 o.ram_mib = match number(value()?)? {
                     n @ 1..=1024 => n as usize,
@@ -99,6 +107,10 @@ fn load(path: &str, ram_mib: usize) -> Result<Machine, String> {
 
 fn run(program: &str, options: &Options) -> Result<ExitCode, String> {
     let mut machine = load(program, options.ram_mib)?;
+    if let Some(path) = &options.input {
+        let input = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+        machine.board.uart.push_input(&input);
+    }
     let mut executed = 0u64;
     let start = Instant::now();
 
@@ -107,8 +119,11 @@ fn run(program: &str, options: &Options) -> Result<ExitCode, String> {
         let mut log = BufWriter::new(file);
         let mut stop = Stop::Budget;
         while executed < options.max {
-            show::state_line(&mut log, &machine.cpu).map_err(|e| format!("{path}: {e}"))?;
-            machine.step();
+            let before = machine.cpu.clone();
+            // Taking an interrupt is a step but not an instruction.
+            if machine.step().interrupt.is_none() {
+                show::state_line(&mut log, &before).map_err(|e| format!("{path}: {e}"))?;
+            }
             executed += 1;
             if let Some(reason) = machine.stopped() {
                 stop = reason;
@@ -116,24 +131,33 @@ fn run(program: &str, options: &Options) -> Result<ExitCode, String> {
             }
         }
         log.flush().map_err(|e| format!("{path}: {e}"))?;
+        show::console(&mut machine);
         stop
     } else {
         let image = machine.image().clone();
-        machine.run(options.max, &[], |step| {
-            if executed < options.trace {
-                show::line(&show::step(step, &image));
+        loop {
+            // In slices, so that output appears while the guest is running.
+            let slice = Limits::steps((options.max - executed).min(1_000_000));
+            let stop = machine.run(slice, |step| {
+                if executed < options.trace {
+                    eprintln!("{}", show::step(step, &image));
+                }
+                executed += 1;
+            });
+            show::console(&mut machine);
+            if stop != Stop::Budget || executed == options.max {
+                break stop;
             }
-            executed += 1;
-        })
+        }
     };
 
     let elapsed = start.elapsed().as_secs_f64();
     if options.regs {
-        print!("{}", show::registers(&machine.cpu));
+        eprint!("{}", show::registers(&machine.cpu));
     }
-    println!("{stop}");
+    eprintln!("{stop}");
     if options.stats {
-        println!(
+        eprintln!(
             "{executed} instructions in {elapsed:.3} s of host time ({:.1} million per second)",
             executed as f64 / elapsed / 1e6
         );

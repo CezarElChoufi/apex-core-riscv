@@ -2,7 +2,7 @@
 //! change a register or memory behind the program's back.
 
 use crate::show;
-use apex_machine::Machine;
+use apex_machine::{Limits, Machine};
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
@@ -10,6 +10,7 @@ const HELP: &str = "\
   s [n]          execute n instructions (default 1)
   r [n]          run to a breakpoint, the end, or n instructions
   b <addr|name>  set or remove a breakpoint
+  i <text>       type a line on the guest's console
   regs           show the registers
   m <addr> [n]   show n bytes of memory (default 64)
   l [n]          list the next n instructions (default 8)
@@ -45,6 +46,11 @@ pub fn run(mut machine: Machine) -> Result<ExitCode, String> {
             ["r" | "run", n] => number(n).and_then(|n| go(&mut machine, n.into(), &breakpoints)),
             ["b" | "break", place] => {
                 address(&machine, place).map(|addr| toggle(&mut breakpoints, addr))
+            }
+            ["i" | "input", ..] => {
+                let text = last.trim_start().split_once(' ').map_or("", |(_, text)| text);
+                machine.board.uart.push_input(format!("{text}\n").as_bytes());
+                Ok(())
             }
             ["regs"] => {
                 print!("{}", show::registers(&machine.cpu));
@@ -111,6 +117,7 @@ fn step(machine: &mut Machine, count: u64) -> Result<(), String> {
         let step = machine.step();
         println!("{}", show::step(&step, machine.image()));
     }
+    show::console(machine);
     println!("{}", machine.stopped().map_or_else(|| next_instruction(machine), |s| s.to_string()));
     Ok(())
 }
@@ -120,7 +127,9 @@ fn go(machine: &mut Machine, budget: u64, breakpoints: &[u32]) -> Result<(), Str
         return Err(format!("{stop}; use reset to start again"));
     }
     let mut executed = 0u64;
-    let stop = machine.run(budget, breakpoints, |_| executed += 1);
+    let limits = Limits { breakpoints, ..Limits::steps(budget) };
+    let stop = machine.run(limits, |_| executed += 1);
+    show::console(machine);
     println!("{executed} instructions executed: {stop}");
     if machine.stopped().is_none() {
         println!("{}", next_instruction(machine));

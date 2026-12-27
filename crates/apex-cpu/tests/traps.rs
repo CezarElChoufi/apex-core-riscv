@@ -4,22 +4,13 @@ mod common;
 use apex_cpu::{Exception, Trap};
 use common::*;
 
-const MSTATUS: u16 = 0x300;
 const MISA: u16 = 0x301;
-const MIE: u16 = 0x304;
-const MTVEC: u16 = 0x305;
 const MSCRATCH: u16 = 0x340;
-const MEPC: u16 = 0x341;
-const MCAUSE: u16 = 0x342;
-const MTVAL: u16 = 0x343;
-const MCYCLE: u16 = 0xb00;
-const MINSTRET: u16 = 0xb02;
 const MINSTRETH: u16 = 0xb82;
 const MHARTID: u16 = 0xf14;
 
 const ECALL: u32 = 0x0000_0073;
 const EBREAK: u32 = 0x0010_0073;
-const MRET: u32 = 0x3020_0073;
 
 /// Execute `word` with a handler installed. Checks everything an exception
 /// must do, and that the instruction itself changed nothing.

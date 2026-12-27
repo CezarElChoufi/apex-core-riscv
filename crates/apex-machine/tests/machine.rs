@@ -1,7 +1,7 @@
 //! Loading and running whole programs, and surviving broken ones.
 
 use apex_cpu::Exception;
-use apex_machine::{Image, LoadError, Machine, Stop, EXIT_BASE, RAM_BASE};
+use apex_machine::{Image, Limits, LoadError, Machine, Stop, EXIT_BASE, RAM_BASE};
 
 const RAM: usize = 64 << 10;
 
@@ -45,22 +45,25 @@ fn elf(code: &[u8], bss: u32) -> Vec<u8> {
 
 #[test]
 fn the_exit_device_ends_the_run() {
-    assert_eq!(machine(&exit_with(0x5555)).run(100, &[], |_| {}), Stop::Exited(0));
-    assert_eq!(machine(&exit_with(7 << 16 | 0x3333)).run(100, &[], |_| {}), Stop::Exited(7));
+    assert_eq!(machine(&exit_with(0x5555)).run(Limits::steps(100), |_| {}), Stop::Exited(0));
+    assert_eq!(
+        machine(&exit_with(7 << 16 | 0x3333)).run(Limits::steps(100), |_| {}),
+        Stop::Exited(7)
+    );
 }
 
 #[test]
 fn an_endless_loop_uses_up_its_budget() {
     let mut m = machine(&[0x0000_006f]); // jal x0, 0
     let mut executed = 0;
-    assert_eq!(m.run(1000, &[], |_| executed += 1), Stop::Budget);
+    assert_eq!(m.run(Limits::steps(1000), |_| executed += 1), Stop::Budget);
     assert_eq!(executed, 1000);
 }
 
 #[test]
 fn a_fault_without_a_handler_stops_with_the_original_cause() {
     let mut m = machine(&[0x0000_0013, 0x0000_0000]); // nop, then not an instruction
-    let Stop::NoTrapHandler { pc, trap } = m.run(100, &[], |_| {}) else { panic!() };
+    let Stop::NoTrapHandler { pc, trap } = m.run(Limits::steps(100), |_| {}) else { panic!() };
     assert_eq!((pc, trap.cause), (RAM_BASE + 4, Exception::IllegalInstruction));
     assert_eq!(m.stopped(), Some(Stop::NoTrapHandler { pc, trap }));
 }
@@ -70,8 +73,9 @@ fn breakpoints_stop_before_the_instruction_and_can_be_passed() {
     // addi x1, x1, 1; jal x0, -4
     let mut m = machine(&[0x0010_8093, 0xffdf_f06f]);
     let at = RAM_BASE + 4;
+    let limits = Limits { breakpoints: &[at], ..Limits::steps(100) };
     for round in 1..=3 {
-        assert_eq!(m.run(100, &[at], |_| {}), Stop::Breakpoint(at));
+        assert_eq!(m.run(limits, |_| {}), Stop::Breakpoint(at));
         assert_eq!(m.cpu.regs()[1], round);
     }
 }
@@ -82,12 +86,12 @@ fn reset_restores_memory_and_registers() {
     // First overwrite the program's own first word, then exit.
     let mut m = machine(&[0x0000_0297, 0x0002_a023, a, b, c, d]); // auipc x5, 0; sw x0, 0(x5)
     let before = m.board.ram(RAM_BASE, 24).unwrap().to_vec();
-    assert_eq!(m.run(100, &[], |_| {}), Stop::Exited(0));
+    assert_eq!(m.run(Limits::steps(100), |_| {}), Stop::Exited(0));
     assert_ne!(m.board.ram(RAM_BASE, 24).unwrap(), before);
     m.reset();
     assert_eq!(m.board.ram(RAM_BASE, 24).unwrap(), before);
     assert_eq!((m.cpu.pc(), m.cpu.regs()), (RAM_BASE, &[0; 32]));
-    assert_eq!(m.run(100, &[], |_| {}), Stop::Exited(0));
+    assert_eq!(m.run(Limits::steps(100), |_| {}), Stop::Exited(0));
 }
 
 #[test]
@@ -106,7 +110,7 @@ fn elf_programs_load_and_run() {
     let code: Vec<u8> = exit_with(0x5555).iter().flat_map(|w| w.to_le_bytes()).collect();
     let image = Image::from_elf(&elf(&code, 100)).unwrap();
     assert_eq!((image.entry, image.segments[0].mem_size), (RAM_BASE, 116));
-    assert_eq!(Machine::new(image, RAM).unwrap().run(100, &[], |_| {}), Stop::Exited(0));
+    assert_eq!(Machine::new(image, RAM).unwrap().run(Limits::steps(100), |_| {}), Stop::Exited(0));
 }
 
 #[test]
@@ -164,7 +168,7 @@ fn damaged_programs_never_crash_the_emulator() {
             file.truncate(random(file.len()));
         }
         if let Ok(mut m) = Image::from_elf(&file).and_then(|i| Machine::new(i, RAM)) {
-            m.run(200, &[], |_| {});
+            m.run(Limits::steps(200), |_| {});
             loaded += 1;
         }
     }

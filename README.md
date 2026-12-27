@@ -3,14 +3,15 @@
 A RISC-V computer built in software: a processor, the machine around it, a small
 operating system, and a lab for measuring how they behave together.
 
-**Status:** the processor works and is tested. The operating system, the cache
-and pipeline lab, and the browser interface are not built yet.
+**Status:** the processor, console, timer and interrupts work and are tested. The
+operating system, the cache and pipeline lab, and the browser interface are not
+built yet.
 
 | Stage | State |
 |---|---|
 | 1. Processor: RV32IM, control registers, exceptions | Done |
-| 2. Virtual computer: console, timer, interrupts | Next |
-| 3. APEX OS: boot, tasks, shell | Planned |
+| 2. Virtual computer: console, timer, interrupts | Done |
+| 3. APEX OS: boot, tasks, shell | Next |
 | 4. Architecture lab: cache and five-stage pipeline | Planned |
 | 5. APEX Studio: browser interface | Planned |
 | 6. Scheduling and cache experiment, final report | Planned |
@@ -33,7 +34,13 @@ To run the C programs in `guest/programs`, also install Python 3 and
 python scripts/guest_programs.py
 ```
 
-That leaves the compiled programs in `build/guest`. Step through one with:
+That leaves the compiled programs in `build/guest`. Type to one of them:
+
+```
+cargo run --release -p apex-cli -- console build/guest/echo.elf
+```
+
+Or step through one, instruction by instruction:
 
 ```
 cargo run --release -p apex-cli -- debug build/guest/sum.elf
@@ -57,6 +64,7 @@ developed on Linux and have not been run on Windows yet.
 ## Documentation
 
 - [Report, chapter 1: the processor](docs/report/01-processor.md)
+- [Report, chapter 2: the virtual computer](docs/report/02-virtual-computer.md)
 - [Supported instructions](docs/isa-support.md)
 - [The board: memory map and devices](docs/platform.md)
 

@@ -1,20 +1,37 @@
 //! A whole computer: CPU, board and a loaded program.
 
 use crate::{Board, Image, LoadError};
-use apex_cpu::{Cpu, Exception, Step, Trap};
+use apex_cpu::{Cpu, Exception, Instr, Step, Trap};
 
 /// Why [`Machine::run`] returned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stop {
     /// The guest asked to stop. Zero means success.
     Exited(u32),
-    /// The instruction budget ran out.
+    /// The step limit was reached.
     Budget,
+    /// Guest time reached the limit.
+    TimeLimit,
     /// Execution reached a breakpoint; that instruction has not run yet.
     Breakpoint(u32),
     /// The guest trapped at `pc` with no usable trap handler. Real hardware
     /// would fault on the handler address forever.
     NoTrapHandler { pc: u32, trap: Trap },
+}
+
+/// When [`Machine::run`] should return even if the guest is not finished.
+#[derive(Clone, Copy, Debug)]
+pub struct Limits<'a> {
+    pub steps: u64,
+    /// A value of the guest's clock, in timer ticks.
+    pub time: u64,
+    pub breakpoints: &'a [u32],
+}
+
+impl Limits<'_> {
+    pub const fn steps(steps: u64) -> Limits<'static> {
+        Limits { steps, time: u64::MAX, breakpoints: &[] }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -53,10 +70,27 @@ impl Machine {
         self.stopped
     }
 
-    /// Execute a single instruction.
+    /// Execute a single instruction, or take one interrupt or exception.
     pub fn step(&mut self) -> Step {
+        self.step_until(u64::MAX)
+    }
+
+    fn step_until(&mut self, time_limit: u64) -> Step {
+        let timer = &self.board.timer;
+        self.cpu.set_interrupt_lines(timer.software_line(), timer.timer_line());
         let step = self.cpu.step(&mut self.board);
+        self.board.timer.advance();
         self.stopped = self.stop_reason(&step);
+
+        // The guest has nothing to do until the next interrupt. Rather than
+        // spin, move the clock forward to it.
+        let csrs = self.cpu.csrs();
+        if step.instr == Some(Instr::Wfi)
+            && csrs.timer_interrupt_enabled()
+            && !csrs.interrupt_waiting()
+        {
+            self.board.timer.skip(time_limit);
+        }
         step
     }
 
@@ -77,24 +111,22 @@ impl Machine {
         (Some(store.addr) == self.tohost).then_some(Stop::Exited(store.value >> 1))
     }
 
-    /// Run until something stops the guest, for at most `budget` steps.
-    /// `observe` sees every step.
-    pub fn run(
-        &mut self,
-        budget: u64,
-        breakpoints: &[u32],
-        mut observe: impl FnMut(&Step),
-    ) -> Stop {
-        for executed in 0..budget {
+    /// Run until something stops the guest or a limit is reached. `observe`
+    /// sees every step.
+    pub fn run(&mut self, limits: Limits, mut observe: impl FnMut(&Step)) -> Stop {
+        for executed in 0..limits.steps {
             if let Some(stop) = self.stopped {
                 return stop;
             }
+            if self.board.timer.now() >= limits.time {
+                return Stop::TimeLimit;
+            }
             // Not checked on the first step, so that running again after
             // hitting a breakpoint moves past it.
-            if executed > 0 && breakpoints.contains(&self.cpu.pc()) {
+            if executed > 0 && limits.breakpoints.contains(&self.cpu.pc()) {
                 return Stop::Breakpoint(self.cpu.pc());
             }
-            observe(&self.step());
+            observe(&self.step_until(limits.time));
         }
         self.stopped.unwrap_or(Stop::Budget)
     }
@@ -132,6 +164,7 @@ impl std::fmt::Display for Stop {
             Stop::Exited(0) => write!(f, "guest exited successfully"),
             Stop::Exited(code) => write!(f, "guest exited with code {code}"),
             Stop::Budget => write!(f, "instruction budget used up"),
+            Stop::TimeLimit => write!(f, "time limit reached"),
             Stop::Breakpoint(pc) => write!(f, "breakpoint at {pc:#010x}"),
             Stop::NoTrapHandler { pc, trap } => {
                 write!(f, "{} (at pc {pc:#010x}, no trap handler set)", explain(*trap))
