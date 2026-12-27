@@ -347,7 +347,8 @@ guest said.
 - `mcycle` counts steps and is not a timing model. The architecture lab adds one.
 - In the interactive console, input is sent one line at a time, because that is
   how a normal terminal delivers it. The browser version will send single keys.
-- None of this has been run on Windows yet.
+- Interactive use in a Windows terminal has not been tried. The automatic tests pass
+  there.
 
 ## 13. Try it yourself
 

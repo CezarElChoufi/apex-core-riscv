@@ -9,8 +9,10 @@ operating system, and a lab for measuring how they behave together.
 it with a double click. The whole computer runs inside the page, without
 installation or internet.
 
-**Status:** everything described here works and is tested. The final experiment and
-the complete report are still to come.
+**What a task switch really costs:** with an unlucky amount of data, 89% of the cost is
+not in the kernel but in the cache. [Chapter 6](docs/report/06-experiment.md) shows why.
+
+![Cycles per task switch: the kernel's work, and reloading the caches](docs/figures/switch-cost.svg)
 
 | Stage | State |
 |---|---|
@@ -19,7 +21,7 @@ the complete report are still to come.
 | 3. APEX OS: boot, tasks, shell | Done |
 | 4. Architecture lab: cache and five-stage pipeline | Done |
 | 5. APEX Studio: browser interface | Done |
-| 6. Scheduling and cache experiment, final report | Next |
+| 6. Scheduling and cache experiment, final report | Done |
 
 ## Use it from a terminal
 
@@ -67,8 +69,9 @@ cargo test
 ```
 
 This includes booting the operating system. More scripts compare APEX with
-independent references and test the kernel. They were developed on Linux and have
-not been run on Windows yet.
+independent references and test the kernel. GitHub runs all of them on Linux after
+every change, and on Windows all except the comparisons with QEMU, LLVM's
+disassembler and pycachesim.
 
 | Command | Checks against | Needs |
 |---|---|---|
@@ -81,12 +84,17 @@ not been run on Windows yet.
 
 ## Documentation
 
+- **[The complete report as a PDF](docs/APEX-Core-Report.pdf)**, or chapter by chapter:
+  [introduction](docs/report/00-introduction.md)
 - [Report, chapter 1: the processor](docs/report/01-processor.md)
 - [Report, chapter 2: the virtual computer](docs/report/02-virtual-computer.md)
 - [Report, chapter 3: the operating system](docs/report/03-operating-system.md)
 - [Report, chapter 4: the architecture lab](docs/report/04-architecture-lab.md)
 - [Report, chapter 5: APEX Studio](docs/report/05-studio.md)
+- [Report, chapter 6: the experiment](docs/report/06-experiment.md)
+- [Report: conclusion and glossary](docs/report/07-conclusion.md)
 - [Results of the architecture experiments](results/architecture.md)
+- [Results of the time-slice experiment](results/time-slice.md)
 - [Supported instructions](docs/isa-support.md)
 - [The board: memory map and devices](docs/platform.md)
 - [APEX OS: design and system calls](docs/os-design.md)
@@ -110,3 +118,10 @@ docs/                  specifications and the project report
 ```
 
 [Third-party material and licenses](THIRD-PARTY.md)
+
+## How it was made
+
+The code, tests and report were written by an AI assistant, Claude, directed by Cezar El
+Choufi. Because nobody should have to trust the author of a processor, the results are
+compared with independent sources wherever possible. The
+[introduction](docs/report/00-introduction.md) says more.

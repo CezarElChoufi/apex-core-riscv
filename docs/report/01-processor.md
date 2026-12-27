@@ -399,7 +399,8 @@ and so can the test. The specification decides.
 - `mcycle` counts one per instruction. It is not a timing model.
 - Passing these tests is strong evidence, not proof, and it is not an official
   RISC-V certification.
-- Everything above was measured on Linux. It has not been run on Windows yet.
+- The numbers above were measured on Linux. The tests also pass on Windows, on a machine
+  provided by GitHub. Speed on a laptop has not been measured.
 
 ## 13. Try it yourself
 

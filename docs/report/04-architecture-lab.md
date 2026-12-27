@@ -338,7 +338,8 @@ occur in a program must never be blamed.
 
 **Planted bugs.** We put 20 bugs into the models, and the tests caught 18. The two
 others showed that nobody checked the cost of computed jumps and of correctly
-predicted branches in a complete program. New tests now do, and they catch both.
+predicted branches in a complete program. New tests now do, and they catch both. Of two
+more bugs planted afterwards, one also slipped through and led to a further test.
 
 In total there are 29 new tests. All earlier tests still pass: 91 in Rust, the 64
 official RISC-V tests, the comparisons with QEMU and LLVM, and 15 kernel tests on each of

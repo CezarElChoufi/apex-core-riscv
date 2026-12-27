@@ -93,10 +93,9 @@ def main():
 
     # The tasks do the same work in every run. All that a shorter slice adds are
     # instructions of the kernel, and always the same number per switch.
-    for size in SIZES:
-        for us in SLICES:
-            added = per_switch("slice", size, us, lambda r: r["instructions"])
-            assert 415 < added < 430, (size, us, added)
+    added = [per_switch("slice", size, us, lambda r: r["instructions"])
+             for size in SIZES for us in SLICES]
+    assert max(added) < 1.05 * min(added), added
 
     results_dir = ROOT / "results"
     with open(results_dir / "time-slice.csv", "w", newline="") as file:

@@ -351,7 +351,7 @@ the test itself is also a suspect.
 - In `apex os` on a normal terminal, keys arrive one line at a time, and pressing
   Ctrl-C closes the emulator instead of reaching the guest. The browser version
   will send every key to the guest.
-- Not yet run on Windows.
+- On Windows, the kernel tests pass, but only without the comparison with QEMU.
 
 ## 15. Try it yourself
 
