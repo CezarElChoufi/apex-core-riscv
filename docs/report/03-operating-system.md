@@ -259,12 +259,15 @@ at the end it runs in the background:
 
 ```
 apex> spin &
-task 4 started
+task 2 started
+apex> count 2
+count 1
+count 2
 apex> tasks
  id  name     state         cpu ms  switches  stack
   0  idle     ready              0         0      0
-  1  shell    running            0         3    340
-  4  spin     ready              0         0      0
+  1  shell    running            0         2    340
+  2  spin     ready           1029       103      0
 ```
 
 Every number here is measured. The processor time comes from the clock at each
