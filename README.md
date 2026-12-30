@@ -5,9 +5,9 @@ operating system, and a lab for measuring how they behave together.
 
 ![APEX OS running in the browser](docs/figures/studio-system.png)
 
-**Try it now:** download [`studio/apex-studio.html`](studio/apex-studio.html) and open
-it with a double click. The whole computer runs inside the page, without
-installation or internet.
+**[Try it now in your browser](https://cezarelchoufi.github.io/apex-core-riscv/)**. The whole computer runs inside the
+page, and nothing has to be installed. It also works without internet: download
+[`studio/apex-studio.html`](studio/apex-studio.html) and open it with a double click.
 
 **What a task switch really costs:** with an unlucky amount of data, 89% of the cost is
 not in the kernel but in the cache. [Chapter 6](docs/report/06-experiment.md) shows why.
