@@ -96,7 +96,7 @@ blockquote { margin: 0 0 8pt; padding: 0 0 0 12pt; border-left: 2pt solid #e0115
 .cover h1 { break-before: auto; color: #fff; font-size: 58pt; margin: 0 0 8mm; }
 .cover p { font-size: 16pt; line-height: 1.4; max-width: 160mm; text-wrap: balance; margin: 0 0 7mm; }
 .cover small { font-size: 11pt; color: #b4c0de; }
-.cover img { position: absolute; left: 20mm; top: 165mm; width: 205mm; max-width: none; max-height: none; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #33467a; margin: 0; }
+.cover img { position: absolute; left: 20mm; top: 158mm; width: 170mm; max-width: none; max-height: none; border-radius: 2mm; box-shadow: 0 0 0 0.4mm #33467a; margin: 0; }
 nav ol { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 12mm; font-size: 8.2pt; line-height: 1.25; }
 nav li { display: flex; justify-content: space-between; gap: 6pt; margin: 0 0 1.7pt; break-inside: avoid; }
 nav a { color: inherit; }
