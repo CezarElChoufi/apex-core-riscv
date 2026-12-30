@@ -14,7 +14,7 @@ const ROOT = join(__dirname, "..");
 const { Marked } = createRequire(join(ROOT, "studio", "package.json"))("marked");
 const CHAPTERS = join(ROOT, "docs", "report");
 const OUT = join(ROOT, "docs", "APEX-Core-Report.pdf");
-const REPOSITORY = "https://github.com/CezarElChoufi/apex-core/blob/main/";
+const REPOSITORY = "https://github.com/CezarElChoufi/apex-core-riscv/blob/main/";
 const FONTS = join(ROOT, "studio", "node_modules", "@fontsource-variable");
 
 const escape = (text) =>
